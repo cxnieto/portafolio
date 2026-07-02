@@ -37,8 +37,34 @@ body {
   margin: 0;
   min-height: 100svh;
   background:
-    radial-gradient(60rem 60rem at 80% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(50rem 50rem at 80% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(40rem 40rem at 0% 20%, rgba(124, 92, 255, 0.08), transparent 55%),
     var(--bg);
+  background-attachment: fixed;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--accent), var(--accent-hover));
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
 }
 
 h1,
@@ -75,8 +101,30 @@ ul {
   border-radius: 4px;
 }
 
+/* Scroll-reveal for sections */
+section,
+header {
+  animation: sectionReveal 0.7s ease both;
+}
+
+@keyframes sectionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  section,
+  header {
+    animation: none;
   }
 }
