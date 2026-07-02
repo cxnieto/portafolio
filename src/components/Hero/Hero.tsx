@@ -1,22 +1,23 @@
+import { useI18n } from "../../i18n/i18n";
 import styles from "./Hero.module.css";
 
 function Hero() {
+  const { t } = useI18n();
+
   return (
     <header id="inicio" className={styles.hero}>
-      <p className={styles.eyebrow}>Hola, soy</p>
+      <div className={styles.glow} aria-hidden="true" />
+      <p className={styles.eyebrow}>{t("hero.eyebrow")}</p>
       <h1 className={styles.title}>
-        Christian Xavier Nieto <span className={styles.accent}>· Mr. C</span>
+        Christian Xavier <span className={styles.accent}>Nieto</span>
       </h1>
-      <p className={styles.tagline}>
-        Desarrollador junior full-stack y game dev. Construyo aplicaciones web
-        con React y PHP, juegos en Unity y proyectos de sistemas en C++ e IA.
-      </p>
+      <p className={styles.tagline}>{t("hero.tagline")}</p>
       <div className={styles.actions}>
         <a href="#proyectos" className={styles.primary}>
-          Ver proyectos
+          {t("hero.cta.projects")}
         </a>
         <a href="#contacto" className={styles.secondary}>
-          Contacto
+          {t("hero.cta.contact")}
         </a>
       </div>
     </header>
