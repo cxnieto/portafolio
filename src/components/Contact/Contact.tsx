@@ -1,16 +1,18 @@
+import { useI18n } from "../../i18n/i18n";
 import { CONTACT_EMAIL, GITHUB_PROFILE, LINKEDIN_URL } from "../../data/projects";
 import styles from "./Contact.module.css";
 
 function Contact() {
+  const { t } = useI18n();
+
   return (
     <>
       <section id="contacto" className={styles.section}>
         <h2 className={styles.heading}>
-          <span>04.</span>Contacto
+          <span>04.</span>
+          {t("contact.title")}
         </h2>
-        <p className={styles.text}>
-          ¿Tienes un proyecto, una idea o una oportunidad? Escríbeme y conversamos.
-        </p>
+        <p className={styles.text}>{t("contact.text")}</p>
         <div className={styles.actions}>
           <a className={styles.primary} href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
@@ -34,7 +36,7 @@ function Contact() {
         </div>
       </section>
       <footer className={styles.footer}>
-        © {new Date().getFullYear()} Christian Xavier Nieto · Hecho con React + Vite
+        © {new Date().getFullYear()} Christian Xavier Nieto · {t("contact.footer")}
       </footer>
     </>
   );
