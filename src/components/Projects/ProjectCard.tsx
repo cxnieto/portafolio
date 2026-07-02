@@ -1,13 +1,20 @@
+import { useI18n } from "../../i18n/i18n";
 import type { Project } from "../../data/projects";
 import styles from "./Projects.module.css";
 
 interface ProjectCardProps {
   project: Project;
+  index?: number;
 }
 
-function ProjectCard({ project }: ProjectCardProps) {
+function ProjectCard({ project, index = 0 }: ProjectCardProps) {
+  const { t } = useI18n();
+
   return (
-    <article className={styles.card}>
+    <article
+      className={styles.card}
+      style={{ animationDelay: `${index * 0.08}s` }}
+    >
       <div className={styles.cardHead}>
         <h3 className={styles.cardTitle}>{project.title}</h3>
         <span className={styles.badge}>{project.category}</span>
@@ -27,7 +34,7 @@ function ProjectCard({ project }: ProjectCardProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Ver en GitHub →
+          {t("projects.viewGithub")} →
         </a>
       )}
     </article>
