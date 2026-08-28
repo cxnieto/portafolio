@@ -9,7 +9,7 @@ export interface Project {
   repoUrl?: string;
 }
 
-export const GITHUB_USER = "Christx0521";
+export const GITHUB_USER = "cxnieto";
 export const GITHUB_PROFILE = `https://github.com/${GITHUB_USER}`;
 export const LINKEDIN_URL = "https://www.linkedin.com/in/christian-xavier-nieto/";
 export const CONTACT_EMAIL = "christianxnietog@gmail.com";
