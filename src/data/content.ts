@@ -1,0 +1,311 @@
+import type { L } from "../i18n/i18n";
+
+export const GITHUB_PROFILE = "https://github.com/cxnieto";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/christian-xavier-nieto/";
+export const CONTACT_EMAIL = "christianxnietog@gmail.com";
+export const NEO_REPO = `${GITHUB_PROFILE}/neo`;
+
+export interface Stage {
+  id: string;
+  name: L;
+  what: L;
+  how: string[];
+  lesson: L;
+}
+
+export const neoStages: Stage[] = [
+  {
+    id: "listen",
+    name: { es: "Escuchar", en: "Listen" },
+    what: {
+      es: "Detecta cuándo hay voz humana (VAD) y descarta silencio y ruido antes de gastar GPU.",
+      en: "Detects human speech (VAD) and drops silence and noise before spending any GPU.",
+    },
+    how: ["sounddevice", "webrtcvad"],
+    lesson: {
+      es: "Filtrar barato antes de procesar caro es la optimización más rentable de todo el pipeline.",
+      en: "Filtering cheaply before processing expensively is the best optimization in the whole pipeline.",
+    },
+  },
+  {
+    id: "wake",
+    name: { es: "Despertar", en: "Wake" },
+    what: {
+      es: "Solo se activa al escuchar \"Neo\". Lo demás no se procesa ni se guarda.",
+      en: "Only activates when it hears \"Neo\". Everything else is neither processed nor stored.",
+    },
+    how: ["Wake word", "Barge-in"],
+    lesson: {
+      es: "La privacidad es una decisión de diseño, no un ajuste: si no escuchas, no puedes filtrar datos.",
+      en: "Privacy is a design decision, not a setting: what you never hear, you can never leak.",
+    },
+  },
+  {
+    id: "transcribe",
+    name: { es: "Transcribir", en: "Transcribe" },
+    what: {
+      es: "Convierte la voz en texto con Whisper en GPU, y cae a CPU si no hay tarjeta disponible.",
+      en: "Turns speech into text with Whisper on GPU, falling back to CPU when no card is available.",
+    },
+    how: ["faster-whisper", "CUDA → CPU"],
+    lesson: {
+      es: "Un sistema real necesita plan B para cada dependencia de hardware.",
+      en: "A real system needs a plan B for every hardware dependency.",
+    },
+  },
+  {
+    id: "decide",
+    name: { es: "Decidir", en: "Decide" },
+    what: {
+      es: "Primero intenta reglas deterministas (subir volumen, abrir apps). Solo si no aplican, razona un LLM local.",
+      en: "Tries deterministic rules first (volume, open apps). Only when none apply does a local LLM reason.",
+    },
+    how: ["Ollama", "qwen2.5:7b-instruct", "Intents"],
+    lesson: {
+      es: "No todo necesita un LLM: lo simple por reglas es más rápido, más barato y predecible.",
+      en: "Not everything needs an LLM: simple rules are faster, cheaper and predictable.",
+    },
+  },
+  {
+    id: "act",
+    name: { es: "Actuar", en: "Act" },
+    what: {
+      es: "Usa herramientas: controla el PC, guarda memoria, busca en la web y mira la pantalla. Las acciones de riesgo piden confirmación y verifican tu voz.",
+      en: "Uses tools: controls the PC, stores memory, searches the web and looks at the screen. Risky actions require confirmation and voice verification.",
+    },
+    how: ["SQLite", "moondream (vision)", "resemblyzer", "Safety tiers"],
+    lesson: {
+      es: "Un agente útil necesita límites: niveles de riesgo, registro de auditoría y botón de pánico.",
+      en: "A useful agent needs limits: risk tiers, an audit log and a panic stop.",
+    },
+  },
+  {
+    id: "speak",
+    name: { es: "Hablar", en: "Speak" },
+    what: {
+      es: "Responde con voz neural offline en español, y puedes interrumpirlo mientras habla.",
+      en: "Replies with an offline neural voice in Spanish, and you can interrupt it mid-sentence.",
+    },
+    how: ["Piper TTS", "es_MX", "edge-tts fallback"],
+    lesson: {
+      es: "En voz, la sensación de inteligencia depende más de la latencia y de poder interrumpir que del modelo.",
+      en: "In voice UX, perceived intelligence depends more on latency and interruptibility than on the model.",
+    },
+  },
+];
+
+export const neoDecisions: L[] = [
+  { es: "100% local: la voz nunca sale del equipo.", en: "100% local: voice never leaves the machine." },
+  { es: "Reglas antes que LLM para comandos simples.", en: "Rules before the LLM for simple commands." },
+  { es: "Fallbacks en cada capa: CPU, Groq, edge-tts.", en: "Fallbacks at every layer: CPU, Groq, edge-tts." },
+  { es: "Seguridad por niveles, verificación de voz y auditoría.", en: "Tiered safety, voice ID and audit log." },
+  { es: "Memoria persistente en SQLite entre sesiones.", en: "Persistent SQLite memory across sessions." },
+  { es: "Pruebas automatizadas con unittest. Licencia MIT.", en: "Automated tests with unittest. MIT licensed." },
+];
+
+export interface Project {
+  id: string;
+  title: string;
+  kind: L;
+  description: L;
+  learned: L;
+  tags: string[];
+  repoUrl: string;
+}
+
+export const projects: Project[] = [
+  {
+    id: "cross-games",
+    title: "Cross-Games",
+    kind: { es: "Full-stack · tiempo real", en: "Full-stack · real-time" },
+    description: {
+      es: "Red social para gamers: chats y grupos, foros con votos, feed, stories de 24 h, presencia en vivo, moderación e integración con Steam.",
+      en: "Social network for gamers: chats and groups, voted forums, feed, 24-hour stories, live presence, moderation and Steam integration.",
+    },
+    learned: {
+      es: "Arquitectura en capas (rutas → servicio → repositorio), SQL parametrizado sin ORM y migraciones idempotentes.",
+      en: "Layered architecture (routes → service → repo), parameterized SQL without an ORM and idempotent migrations.",
+    },
+    tags: ["TypeScript", "Fastify", "Socket.IO", "Postgres", "React 19", "Zod"],
+    repoUrl: `${GITHUB_PROFILE}/cross-games`,
+  },
+  {
+    id: "mini-twitter-php",
+    title: "Mini Twitter",
+    kind: { es: "Web · back-end", en: "Web · back-end" },
+    description: {
+      es: "Microblogging con registro, sesiones, posts de 140 caracteres y feeds global y propio.",
+      en: "Microblogging with sign-up, sessions, 140-character posts and global and personal feeds.",
+    },
+    learned: {
+      es: "Autenticación con sesiones, consultas preparadas con PDO y un CRUD completo de punta a punta.",
+      en: "Session-based auth, PDO prepared statements and a full end-to-end CRUD.",
+    },
+    tags: ["PHP 8", "PDO", "MySQL", "JavaScript"],
+    repoUrl: `${GITHUB_PROFILE}/mini-twitter-php`,
+  },
+  {
+    id: "pov-parkour",
+    title: "POV Parkour",
+    kind: { es: "Juego · Unity", en: "Game · Unity" },
+    description: {
+      es: "Speedrun de parkour en primera persona inspirado en Wipeout: un circuito de trampas contra el reloj.",
+      en: "First-person parkour speedrun inspired by Wipeout: a trap-filled course against the clock.",
+    },
+    learned: {
+      es: "Controlador en primera persona, menús y ajustes de audio y pantalla persistentes.",
+      en: "First-person controller, menus and persistent audio and display settings.",
+    },
+    tags: ["Unity", "C#"],
+    repoUrl: `${GITHUB_PROFILE}/pov-parkour-game`,
+  },
+  {
+    id: "hanoi",
+    title: "Torre de Hanói interactiva",
+    kind: { es: "Algoritmos · Unity", en: "Algorithms · Unity" },
+    description: {
+      es: "Visualizador de la Torre de Hanói para ver la recursión paso a paso, hecho para Estructuras de Datos.",
+      en: "Tower of Hanoi visualizer to watch recursion step by step, built for Data Structures.",
+    },
+    learned: {
+      es: "Explicar un algoritmo haciéndolo visible: la mejor forma de entenderlo de verdad.",
+      en: "Explaining an algorithm by making it visible: the best way to truly understand it.",
+    },
+    tags: ["Unity", "C#", "Recursion"],
+    repoUrl: `${GITHUB_PROFILE}/BST-DS`,
+  },
+];
+
+export interface LearningItem {
+  status: "now" | "next";
+  title: L;
+  detail: L;
+}
+
+export const learning: LearningItem[] = [
+  {
+    status: "now",
+    title: { es: "IA para videojuegos (GAME 3400)", en: "AI for Video Games (GAME 3400)" },
+    detail: {
+      es: "Máquinas de estados, behavior trees, GOAP, HTN y cadenas de Markov: cómo deciden los agentes.",
+      en: "State machines, behavior trees, GOAP, HTN and Markov chains: how agents decide.",
+    },
+  },
+  {
+    status: "next",
+    title: { es: "NEO 2.0: RAG + evaluaciones", en: "NEO 2.0: RAG + evals" },
+    detail: {
+      es: "Que NEO responda con mis propios apuntes y medir automáticamente qué tan bien lo hace.",
+      en: "Let NEO answer from my own notes and automatically measure how well it does.",
+    },
+  },
+  {
+    status: "next",
+    title: { es: "Matemática para ML", en: "Math for ML" },
+    detail: {
+      es: "Álgebra lineal y probabilidad para entender los modelos, no solo usarlos.",
+      en: "Linear algebra and probability to understand models, not just use them.",
+    },
+  },
+];
+
+export interface ExperienceItem {
+  role: L;
+  org: string;
+  period: L;
+  points: L[];
+  link?: { label: string; url: string };
+}
+
+export const experience: ExperienceItem[] = [
+  {
+    role: { es: "Junior Developer", en: "Junior Developer" },
+    org: "LUGANI S.A",
+    period: { es: "Mar 2023 – presente · Medio tiempo", en: "Mar 2023 – present · Part-time" },
+    points: [
+      {
+        es: "Desarrollo y mantenimiento de sistemas internos según especificaciones funcionales y técnicas.",
+        en: "Build and maintain internal systems against functional and technical specs.",
+      },
+      {
+        es: "Depuración, pruebas y QA junto a desarrolladores senior en un entorno de consultoría.",
+        en: "Debugging, testing and QA alongside senior developers in a consulting environment.",
+      },
+    ],
+  },
+  {
+    role: { es: "Lead Programmer · \"No Time To Do\"", en: "Lead Programmer · \"No Time To Do\"" },
+    org: "Latin American Game Jam",
+    period: { es: "9 días · equipo de 3 · 100+ participantes", en: "9 days · team of 3 · 100+ participants" },
+    points: [
+      {
+        es: "Mecánicas y lógica principal de un juego completo publicado en itch.io.",
+        en: "Core mechanics and logic of a complete game published on itch.io.",
+      },
+    ],
+    link: { label: "itch.io", url: "https://ryquedev.itch.io/no-time-to-do" },
+  },
+  {
+    role: { es: "Presidente del Consejo Estudiantil", en: "Student Council President" },
+    org: "UIPR · Recinto de Panamá",
+    period: { es: "Ago 2025 – Ago 2026", en: "Aug 2025 – Aug 2026" },
+    points: [
+      {
+        es: "Enlace entre estudiantes y administración; coordinación de equipos e iniciativas.",
+        en: "Liaison between students and administration; led teams and initiatives.",
+      },
+    ],
+  },
+  {
+    role: { es: "B.S. Diseño y Desarrollo de Videojuegos", en: "B.S. Game Design & Development" },
+    org: "Universidad Interamericana de Puerto Rico · Panamá",
+    period: { es: "GPA 3.86 · Dean's List · Honors Program", en: "GPA 3.86 · Dean's List · Honors Program" },
+    points: [
+      {
+        es: "Estructuras de datos, POO en C++, bases de datos, programación web e IA para videojuegos.",
+        en: "Data structures, C++ OOP, databases, web programming and AI for games.",
+      },
+    ],
+  },
+];
+
+export interface StackGroup {
+  title: L;
+  items: { name: string | L; ai?: boolean }[];
+}
+
+export const stack: StackGroup[] = [
+  {
+    title: { es: "IA aplicada", en: "Applied AI" },
+    items: [
+      { name: "Python", ai: true },
+      { name: "Ollama", ai: true },
+      { name: { es: "LLMs locales", en: "Local LLMs" }, ai: true },
+      { name: "faster-whisper", ai: true },
+      { name: "Piper TTS", ai: true },
+      { name: { es: "Agentes con herramientas", en: "Tool-using agents" }, ai: true },
+      { name: "Prompt design", ai: true },
+    ],
+  },
+  {
+    title: { es: "Back-end y datos", en: "Back-end & data" },
+    items: [
+      { name: "Node.js" },
+      { name: "TypeScript", ai: true },
+      { name: "Fastify" },
+      { name: "Socket.IO" },
+      { name: "PostgreSQL" },
+      { name: "SQLite", ai: true },
+      { name: "MySQL" },
+      { name: "PHP" },
+    ],
+  },
+  {
+    title: { es: "Front-end", en: "Front-end" },
+    items: [{ name: "React" }, { name: "Vite" }, { name: "Tailwind" }, { name: "HTML/CSS" }],
+  },
+  {
+    title: { es: "Fundamentos", en: "Foundations" },
+    items: [{ name: "C++" }, { name: "C#" }, { name: "Unity" }, { name: { es: "Estructuras de datos", en: "Data structures" } }, { name: "Git" }],
+  },
+];

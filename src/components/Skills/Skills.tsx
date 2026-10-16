@@ -1,42 +1,34 @@
 import { useI18n } from "../../i18n/i18n";
+import { stack } from "../../data/content";
 import styles from "./Skills.module.css";
 
-interface SkillGroup {
-  titleKey: string;
-  items: string[];
-}
-
-const groups: SkillGroup[] = [
-  { titleKey: "skills.web", items: ["React", "TypeScript", "JavaScript", "PHP", "HTML", "CSS"] },
-  { titleKey: "skills.games", items: ["Unity", "C#", "Game Dev"] },
-  { titleKey: "skills.systems", items: ["C++17", "Estructuras de datos", "RAII"] },
-  { titleKey: "skills.data", items: ["SQL", "MySQL", "PostgreSQL", "PDO", "XAMPP"] },
-  { titleKey: "skills.ai", items: ["Python", "Ollama", "ChatGPT", "Claude", "Gemini", "Git"] },
-];
-
 function Skills() {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
 
   return (
-    <section id="skills" className={styles.section}>
-      <h2 className={styles.heading}>
-        <span>03.</span>
-        {t("skills.title")}
-      </h2>
+    <section id="stack" className="section">
+      <div className="reveal">
+        <p className="kicker">{t("stack.kicker")}</p>
+        <h2 className="h2">{t("stack.title")}</h2>
+        <p className="lead">{t("stack.lead")}</p>
+      </div>
       <div className={styles.grid}>
-        {groups.map((group, index) => (
+        {stack.map((g, i) => (
           <div
-            key={group.titleKey}
-            className={styles.group}
-            style={{ animationDelay: `${index * 0.08}s` }}
+            key={g.title.en}
+            className={`${styles.group} ${i === 0 ? styles.primary : ""} reveal`}
+            style={{ transitionDelay: `${i * 70}ms` }}
           >
-            <h3 className={styles.groupTitle}>{t(group.titleKey)}</h3>
-            <ul className={styles.items}>
-              {group.items.map((item) => (
-                <li key={item} className={styles.item}>
-                  {item}
-                </li>
-              ))}
+            <h3>{pick(g.title)}</h3>
+            <ul>
+              {g.items.map((item) => {
+                const name = typeof item.name === "string" ? item.name : pick(item.name);
+                return (
+                  <li key={name} className={item.ai ? styles.ai : undefined}>
+                    {name}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

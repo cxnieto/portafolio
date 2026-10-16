@@ -1,32 +1,34 @@
 # Portafolio — Christian Xavier Nieto
 
-Portafolio personal de desarrollador junior full-stack y game dev. Construido con
-Vite + React + TypeScript y CSS Modules, sin dependencias de estilos externas.
+Portafolio de Applied AI Developer: https://christian-nieto.vercel.app
 
 ## Stack
 
-- Vite + React 19
-- TypeScript (`strict: true`)
-- CSS Modules (tema oscuro)
+- Vite + React 19 + TypeScript (`strict`)
+- CSS Modules, sin librerías de UI
+- i18n ES/EN propio (detecta el idioma del navegador)
+- Vercel Analytics + Speed Insights
 
 ## Secciones
 
-- Hero
-- Sobre mí
-- Proyectos (NEO, Pac-Man, BananaMovement, Torre de Hanói, App PHP)
-- Skills & Stack
+- Hero con demo animada de una sesión de NEO
+- Caso de estudio interactivo de NEO (pipeline de 6 etapas)
+- Proyectos con "lo que aprendí"
+- Trayectoria + aprendizaje en público
+- Stack agrupado por uso
 - Contacto
 
 ## Scripts
 
 ```bash
-npm install      # instalar dependencias
-npm run dev      # servidor de desarrollo
-npm run build    # type-check + build de producción
-npm run preview  # previsualizar el build
+npm install
+npm run dev
+npm run build
+npm run lint
 ```
 
-## Personalizar
+## Editar contenido
 
-- Proyectos y datos de contacto: `src/data/projects.ts`
-- Tema y variables de color: `src/index.css`
+- Textos de interfaz: `src/i18n/i18n.tsx`
+- Proyectos, NEO, experiencia y stack: `src/data/content.ts`
+- Colores y tipografía: `src/index.css`

@@ -1,122 +1,131 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Lang = "es" | "en";
+export type L = Record<Lang, string>;
 
-type Dict = Record<string, string>;
+const ui = {
+  "skip": { es: "Saltar al contenido", en: "Skip to content" },
+  "nav.neo": { es: "NEO", en: "NEO" },
+  "nav.projects": { es: "Proyectos", en: "Projects" },
+  "nav.experience": { es: "Experiencia", en: "Experience" },
+  "nav.stack": { es: "Stack", en: "Stack" },
+  "nav.contact": { es: "Contacto", en: "Contact" },
+  "nav.menu": { es: "Menú", en: "Menu" },
 
-const es: Dict = {
-  "nav.about": "Sobre mí",
-  "nav.projects": "Proyectos",
-  "nav.skills": "Skills",
-  "nav.contact": "Contacto",
-  "hero.eyebrow": "Hola, soy",
-  "hero.tagline":
-    "Desarrollador junior full-stack y game dev. Construyo aplicaciones web con React y PHP, juegos en Unity y proyectos de sistemas en C++, integrando IA en flujos de trabajo reales.",
-  "hero.cta.projects": "Ver proyectos",
-  "hero.cta.contact": "Contacto",
-  "about.title": "Sobre mí",
-  "about.p1":
-    "Soy estudiante de Desarrollo de Videojuegos en la UIPR y desarrollador junior. Me muevo cómodo en todo el stack: desde interfaces en React y TypeScript hasta back-end en PHP con PDO y bases de datos SQL, pasando por juegos en Unity con C# y proyectos de sistemas en C++.",
-  "about.p2":
-    "Me interesa especialmente la IA aplicada: mi proyecto NEO es un asistente por voz que corre totalmente offline. Además trabajo a diario con herramientas de IA como ChatGPT, Claude y Gemini para acelerar mi desarrollo, y cuento con certificados oficiales de Anthropic.",
-  "about.location.label": "Ubicación",
-  "about.location.value": "Panamá",
-  "about.studies.label": "Estudios",
-  "about.studies.value": "Desarrollo de Videojuegos · UIPR",
-  "about.role.label": "Rol",
-  "about.role.value": "Desarrollador junior",
-  "about.focus.label": "Enfoque",
-  "about.focus.value": "Web · Juegos · Sistemas · IA",
-  "projects.title": "Proyectos",
-  "projects.viewGithub": "Ver en GitHub",
-  "skills.title": "Skills & Stack",
-  "skills.web": "Web",
-  "skills.games": "Juegos",
-  "skills.systems": "Sistemas",
-  "skills.data": "Bases de datos",
-  "skills.ai": "IA & Tools",
-  "contact.title": "Contacto",
-  "contact.text":
-    "¿Tienes un proyecto, una idea o una oportunidad? Escríbeme y conversamos.",
-  "contact.footer": "Hecho con React + Vite",
-};
+  "hero.badge": { es: "Disponible: pasantías y remoto", en: "Open to internships & remote" },
+  "hero.role": { es: "Applied AI Developer", en: "Applied AI Developer" },
+  "hero.tagline": { es: "Building Systems. Designing Experiences.", en: "Building Systems. Designing Experiences." },
+  "hero.pitch": {
+    es: "Construyo productos con IA que funcionan fuera del notebook: asistentes de voz, agentes con herramientas y LLMs locales. Del micrófono a la respuesta, entendiendo cada pieza.",
+    en: "I build AI products that work outside the notebook: voice assistants, tool-using agents and local LLMs. From microphone to answer, understanding every piece.",
+  },
+  "hero.cta.neo": { es: "Ver cómo funciona NEO", en: "See how NEO works" },
+  "hero.cta.contact": { es: "Hablemos", en: "Let's talk" },
+  "hero.stat1.v": { es: "2023", en: "2023" },
+  "hero.stat1.l": { es: "Junior Dev en LUGANI", en: "Junior Dev at LUGANI" },
+  "hero.stat2.v": { es: "100%", en: "100%" },
+  "hero.stat2.l": { es: "local: NEO sin nube", en: "local: NEO, no cloud" },
+  "hero.stat3.v": { es: "3.86", en: "3.86" },
+  "hero.stat3.l": { es: "GPA · Dean's List", en: "GPA · Dean's List" },
+  "term.title": { es: "neo — sesión en vivo", en: "neo — live session" },
+  "term.note": { es: "Demo ilustrativa del flujo real de NEO", en: "Illustrative demo of NEO's real flow" },
 
-const en: Dict = {
-  "nav.about": "About",
-  "nav.projects": "Projects",
-  "nav.skills": "Skills",
-  "nav.contact": "Contact",
-  "hero.eyebrow": "Hi, I'm",
-  "hero.tagline":
-    "Junior full-stack developer and game dev. I build web apps with React and PHP, games in Unity and systems projects in C++, integrating AI into real workflows.",
-  "hero.cta.projects": "View projects",
-  "hero.cta.contact": "Contact",
-  "about.title": "About me",
-  "about.p1":
-    "I'm a Game Development student at UIPR and a junior developer. I'm comfortable across the whole stack: from React and TypeScript interfaces to PHP back-ends with PDO and SQL databases, plus games in Unity with C# and systems projects in C++.",
-  "about.p2":
-    "I'm especially interested in applied AI: my NEO project is a fully offline voice assistant. I also work daily with AI tools like ChatGPT, Claude and Gemini to speed up my development, and I hold official Anthropic certificates.",
-  "about.location.label": "Location",
-  "about.location.value": "Panama",
-  "about.studies.label": "Studies",
-  "about.studies.value": "Game Development · UIPR",
-  "about.role.label": "Role",
-  "about.role.value": "Junior developer",
-  "about.focus.label": "Focus",
-  "about.focus.value": "Web · Games · Systems · AI",
-  "projects.title": "Projects",
-  "projects.viewGithub": "View on GitHub",
-  "skills.title": "Skills & Stack",
-  "skills.web": "Web",
-  "skills.games": "Games",
-  "skills.systems": "Systems",
-  "skills.data": "Databases",
-  "skills.ai": "AI & Tools",
-  "contact.title": "Contact",
-  "contact.text":
-    "Do you have a project, an idea or an opportunity? Write to me and let's talk.",
-  "contact.footer": "Built with React + Vite",
-};
+  "neo.kicker": { es: "Caso de estudio", en: "Case study" },
+  "neo.title": { es: "NEO: un asistente de voz que piensa en tu PC", en: "NEO: a voice assistant that thinks on your PC" },
+  "neo.lead": {
+    es: "Escucha, entiende, actúa y responde sin enviar tu voz a ningún servidor. Toca cada etapa para ver qué hace, con qué tecnología y qué aprendí construyéndola.",
+    en: "It listens, understands, acts and replies without sending your voice to any server. Tap each stage to see what it does, what powers it and what I learned building it.",
+  },
+  "neo.what": { es: "Qué hace", en: "What it does" },
+  "neo.how": { es: "Con qué", en: "Powered by" },
+  "neo.lesson": { es: "Lo que aprendí", en: "What I learned" },
+  "neo.play": { es: "Reproducir", en: "Play" },
+  "neo.pause": { es: "Pausar", en: "Pause" },
+  "neo.decisions": { es: "Decisiones de ingeniería", en: "Engineering decisions" },
+  "neo.repo": { es: "Ver código en GitHub", en: "View code on GitHub" },
+  "neo.step": { es: "Etapa", en: "Stage" },
 
-const dictionaries: Record<Lang, Dict> = { es, en };
+  "projects.kicker": { es: "Más proyectos", en: "More projects" },
+  "projects.title": { es: "Lo que he construido", en: "What I've built" },
+  "projects.lead": {
+    es: "Cada proyecto me enseñó una pieza que hoy uso para construir productos con IA: back-ends en tiempo real, datos, interfaces y sistemas interactivos.",
+    en: "Each project taught me a piece I now use to build AI products: real-time back-ends, data, interfaces and interactive systems.",
+  },
+  "projects.learned": { es: "Aprendí", en: "Learned" },
+  "projects.code": { es: "Código", en: "Code" },
+
+  "learning.kicker": { es: "Aprendiendo en público", en: "Learning in public" },
+  "learning.title": { es: "Hacia dónde voy", en: "Where I'm heading" },
+  "learning.now": { es: "Ahora", en: "Now" },
+  "learning.next": { es: "Siguiente", en: "Next" },
+
+  "exp.kicker": { es: "Trayectoria", en: "Journey" },
+  "exp.title": { es: "Experiencia y formación", en: "Experience & education" },
+
+  "stack.kicker": { es: "Herramientas", en: "Toolbox" },
+  "stack.title": { es: "Stack", en: "Stack" },
+  "stack.lead": {
+    es: "Agrupado por para qué lo uso, no por moda. Lo resaltado es lo que uso en proyectos de IA.",
+    en: "Grouped by what I use it for. Highlighted items are what I use in AI projects.",
+  },
+
+  "contact.kicker": { es: "Contacto", en: "Contact" },
+  "contact.title": { es: "¿Construimos algo con IA?", en: "Shall we build something with AI?" },
+  "contact.text": {
+    es: "Busco pasantías, puestos junior y proyectos freelance en IA aplicada. Respondo en español o inglés.",
+    en: "I'm looking for internships, junior roles and freelance work in applied AI. I reply in Spanish or English.",
+  },
+  "contact.footer": { es: "Hecho con React, TypeScript y Vite", en: "Built with React, TypeScript and Vite" },
+} satisfies Record<string, L>;
+
+export type UiKey = keyof typeof ui;
 
 interface I18nContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  t: (key: string) => string;
+  t: (key: UiKey) => string;
+  pick: (text: L) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | undefined>(undefined);
 
+function initialLang(): Lang {
+  try {
+    const saved = localStorage.getItem("lang");
+    if (saved === "es" || saved === "en") return saved;
+  } catch {
+    /* storage blocked */
+  }
+  return navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    if (typeof window !== "undefined") {
-      const saved = window.localStorage.getItem("lang");
-      if (saved === "es" || saved === "en") return saved;
-    }
-    return "es";
-  });
+  const [lang, setLangState] = useState<Lang>(initialLang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("lang", next);
-      document.documentElement.lang = next;
+    try {
+      localStorage.setItem("lang", next);
+    } catch {
+      /* storage blocked */
     }
   }, []);
 
-  const t = useCallback(
-    (key: string) => dictionaries[lang][key] ?? key,
-    [lang]
-  );
+  const t = useCallback((key: UiKey) => ui[key][lang], [lang]);
+  const pick = useCallback((text: L) => text[lang], [lang]);
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, t }}>
+    <I18nContext.Provider value={{ lang, setLang, t, pick }}>
       {children}
     </I18nContext.Provider>
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useI18n(): I18nContextValue {
   const ctx = useContext(I18nContext);
   if (!ctx) throw new Error("useI18n must be used within I18nProvider");
