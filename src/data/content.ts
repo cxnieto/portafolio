@@ -115,6 +115,21 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: "unity-lens",
+    title: "unity-lens",
+    kind: { es: "IA aplicada · MCP", en: "Applied AI · MCP" },
+    description: {
+      es: "Servidor MCP que deja a Claude o a cualquier cliente LLM leer y revisar un proyecto de Unity: 8 reglas que respetan su configuración real, búsqueda BM25 en la documentación de cada arreglo y explicaciones con un modelo local vía Ollama.",
+      en: "MCP server that lets Claude or any LLM client read and review a Unity project: 8 rules that respect its real settings, BM25 search over each fix's docs and explanations from a local model through Ollama.",
+    },
+    learned: {
+      es: "Medir antes de confiar: en mis propios juegos la primera versión dio 7 falsos positivos de 9, y las evaluaciones guiaron el arreglo.",
+      en: "Measure before trusting: on my own games the first version had 7 false positives out of 9, and the evals guided the fix.",
+    },
+    tags: ["Python", "MCP", "Ollama", "BM25", "pytest"],
+    repoUrl: `${GITHUB_PROFILE}/unity-lens`,
+  },
+  {
     id: "cross-games",
     title: "Cross-Games",
     kind: { es: "Full-stack · tiempo real", en: "Full-stack · real-time" },
@@ -160,18 +175,18 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/pov-parkour-game`,
   },
   {
-    id: "hanoi",
-    title: "Torre de Hanói interactiva",
-    kind: { es: "Algoritmos · Unity", en: "Algorithms · Unity" },
+    id: "bst-ds",
+    title: "BST Visualizer",
+    kind: { es: "Estructuras de datos · Unity", en: "Data structures · Unity" },
     description: {
-      es: "Visualizador de la Torre de Hanói para ver la recursión paso a paso, hecho para Estructuras de Datos.",
-      en: "Tower of Hanoi visualizer to watch recursion step by step, built for Data Structures.",
+      es: "Visualizador interactivo de un árbol binario de búsqueda: agregas nodos y ves cómo crece el árbol con sus conexiones en vivo. Proyecto en equipo.",
+      en: "Interactive binary search tree visualizer: add nodes and watch the tree grow with live connections. Team project.",
     },
     learned: {
-      es: "Explicar un algoritmo haciéndolo visible: la mejor forma de entenderlo de verdad.",
-      en: "Explaining an algorithm by making it visible: the best way to truly understand it.",
+      es: "Explicar una estructura de datos haciéndola visible: la mejor forma de entenderla de verdad.",
+      en: "Explaining a data structure by making it visible: the best way to truly understand it.",
     },
-    tags: ["Unity", "C#", "Recursion"],
+    tags: ["Unity", "C#", "Binary trees"],
     repoUrl: `${GITHUB_PROFILE}/BST-DS`,
   },
 ];
@@ -284,6 +299,8 @@ export const stack: StackGroup[] = [
       { name: "faster-whisper", ai: true },
       { name: "Piper TTS", ai: true },
       { name: { es: "Agentes con herramientas", en: "Tool-using agents" }, ai: true },
+      { name: "MCP", ai: true },
+      { name: { es: "Evaluaciones (evals)", en: "Evals" }, ai: true },
       { name: "Prompt design", ai: true },
     ],
   },
