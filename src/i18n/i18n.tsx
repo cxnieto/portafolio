@@ -25,7 +25,7 @@ const ui = {
   "hero.stat1.l": { es: "Junior Dev en LUGANI", en: "Junior Dev at LUGANI" },
   "hero.stat2.v": { es: "100%", en: "100%" },
   "hero.stat2.l": { es: "local: NEO sin nube", en: "local: NEO, no cloud" },
-  "hero.stat3.v": { es: "3.86", en: "3.86" },
+  "hero.stat3.v": { es: "3.90", en: "3.90" },
   "hero.stat3.l": { es: "GPA · Dean's List", en: "GPA · Dean's List" },
   "term.title": { es: "neo — sesión en vivo", en: "neo — live session" },
   "term.note": { es: "Demo ilustrativa del flujo real de NEO", en: "Illustrative demo of NEO's real flow" },

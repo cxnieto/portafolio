@@ -274,7 +274,7 @@ export const experience: ExperienceItem[] = [
   {
     role: { es: "B.S. Diseño y Desarrollo de Videojuegos", en: "B.S. Game Design & Development" },
     org: "Universidad Interamericana de Puerto Rico · Panamá",
-    period: { es: "GPA 3.86 · Dean's List · Honors Program", en: "GPA 3.86 · Dean's List · Honors Program" },
+    period: { es: "GPA 3.90 · Dean's List · Honors Program", en: "GPA 3.90 · Dean's List · Honors Program" },
     points: [
       {
         es: "Estructuras de datos, POO en C++, bases de datos, programación web e IA para videojuegos.",
