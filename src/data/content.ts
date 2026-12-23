@@ -134,6 +134,66 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
   },
   {
+    id: "code-atlas",
+    title: "code-atlas",
+    kind: { es: "Herramienta de desarrollo · Análisis de código", en: "Developer tool · Code analysis" },
+    description: {
+      es: "Mapa de un proyecto de Python para el primer día: qué llama a qué, qué pruebas correr si cambias una función y por dónde empezar a leer. Un modelo local puede explicar cada parada, y se descarta si nombra algo que no existe.",
+      en: "A map of a Python project for your first day: what calls what, which tests to run if you change a function, and where to start reading. A local model can explain each stop, and the note is dropped if it names something that does not exist.",
+    },
+    learned: {
+      es: "Comprobar el análisis estático contra lo que de verdad corre: en 11 de mis repos, trazando sus propias pruebas, el mapa encontró 821 de 946 llamadas reales.",
+      en: "Check static analysis against what really runs: on 11 of my repos, tracing their own tests, the map found 821 of 946 real calls.",
+    },
+    tags: ["Python", "AST", "Call graph", "LLM", "Ollama"],
+    repoUrl: `${GITHUB_PROFILE}/code-atlas`,
+  },
+  {
+    id: "class-scribe",
+    title: "class-scribe",
+    kind: { es: "App local · Clases y reuniones", en: "Local app · Classes and meetings" },
+    description: {
+      es: "De la grabación o la transcripción de una clase o reunión saca tareas con su responsable, fechas de examen y entrega, decisiones y lo que el profesor remarcó, cada cosa con su minuto. Las fechas van a un archivo de calendario.",
+      en: "From the recording or transcript of a class or meeting it pulls tasks and owners, exam and delivery dates, decisions and what the teacher stressed, each with its minute. Deadlines go to a calendar file.",
+    },
+    learned: {
+      es: "Guardar un conjunto que nunca toco: mis reglas acertaban 27 de 27 en las transcripciones con las que las ajusté y 6 de 11 en las nuevas. Con un modelo de 7B que solo puede señalar oraciones, 8 de 11.",
+      en: "Keep a set I never tune on: my rules got 27 of 27 on the transcripts I tuned them with and 6 of 11 on new ones. With a 7B model that can only point at sentences, 8 of 11.",
+    },
+    tags: ["Python", "Whisper", "LLM", "NLP", "iCalendar"],
+    repoUrl: `${GITHUB_PROFILE}/class-scribe`,
+  },
+  {
+    id: "contract-diff",
+    title: "contract-diff",
+    kind: { es: "IA aplicada · Documentos legales", en: "Applied AI · Legal documents" },
+    description: {
+      es: "Compara dos versiones de un contrato cláusula por cláusula y marca lo que importa: montos, plazos, fechas, quién debe hacer qué y montos en letras que no coinciden con los números. Un modelo local resume y cada línea se comprueba.",
+      en: "Compares two versions of a contract clause by clause and flags what matters: amounts, deadlines, dates, who must do what, and amounts in words that disagree with the digits. A local model summarizes and every line is checked.",
+    },
+    learned: {
+      es: "Un modelo pequeño escribe resúmenes que suenan bien y ponen el cambio en la cláusula equivocada. Mi control descartó 44 de 62 líneas del modelo de 1.5B y 1 de 24 del de 7B.",
+      en: "A small model writes summaries that sound right and put the change under the wrong clause. My check dropped 44 of 62 lines from the 1.5B model and 1 of 24 from the 7B.",
+    },
+    tags: ["Python", "LLM", "NLP", "PDF", "Ollama"],
+    repoUrl: `${GITHUB_PROFILE}/contract-diff`,
+  },
+  {
+    id: "street-watch",
+    title: "street-watch",
+    kind: { es: "IA aplicada · Ciudad", en: "Applied AI · City" },
+    description: {
+      es: "Reportes de calles dañadas en Panamá: revisa si la foto sirve, quita la ubicación antes de publicarla, detecta si el problema ya está reportado y arma una lista de qué arreglar primero con sus razones. Nació de mi proyecto VíaAlerta.",
+      en: "Damaged-street reports in Panama: checks whether the photo is usable, strips its location before publishing, detects repeats and builds a list of what to fix first with its reasons. It grew out of my VíaAlerta project.",
+    },
+    learned: {
+      es: "Mis reglas leían la calle por las mayúsculas y fallaban casi siempre con \"via españa\" en minúsculas: 5 de 43. Un modelo de 7B, obligado a copiar del texto, llegó a 37 de 43.",
+      en: "My rules read the street by its capitals and nearly always missed \"via españa\" in lowercase: 5 of 43. A 7B model, forced to copy from the text, got 37 of 43.",
+    },
+    tags: ["Python", "FastAPI", "Computer vision", "LLM", "SQLite"],
+    repoUrl: `${GITHUB_PROFILE}/street-watch`,
+  },
+  {
     id: "study-tutor",
     title: "study-tutor",
     kind: { es: "App local · Estudio", en: "Local app · Study" },
