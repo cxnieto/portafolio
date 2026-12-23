@@ -14,18 +14,31 @@ function Projects() {
       </div>
       <div className={styles.grid}>
         {projects.map((p, i) => (
-          <article key={p.id} className={`${styles.card} reveal`} style={{ transitionDelay: `${i * 70}ms` }}>
+          <article key={p.id} className={`${styles.card} reveal`} style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
             <div className={styles.head}>
               <span className={styles.kind}>{pick(p.kind)}</span>
-              <a
-                className={styles.code}
-                href={p.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${t("projects.code")}: ${p.title}`}
-              >
-                {t("projects.code")} ↗
-              </a>
+              <span className={styles.links}>
+                {p.demoUrl && (
+                  <a
+                    className={styles.demo}
+                    href={p.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${t("projects.demo")}: ${p.title}`}
+                  >
+                    {t("projects.demo")} ↗
+                  </a>
+                )}
+                <a
+                  className={styles.code}
+                  href={p.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${t("projects.code")}: ${p.title}`}
+                >
+                  {t("projects.code")} ↗
+                </a>
+              </span>
             </div>
             <h3 className={styles.title}>{p.title}</h3>
             <p className={styles.desc}>{pick(p.description)}</p>

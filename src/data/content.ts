@@ -111,9 +111,40 @@ export interface Project {
   learned: L;
   tags: string[];
   repoUrl: string;
+  demoUrl?: string;
 }
 
 export const projects: Project[] = [
+  {
+    id: "toolgate",
+    title: "toolgate",
+    kind: { es: "IA aplicada · Seguridad de agentes", en: "Applied AI · Agent security" },
+    description: {
+      es: "Capa de políticas entre un agente y sus herramientas, como librería o como proxy de cualquier servidor MCP. Frena la inyección de prompts revisando de dónde salió cada argumento, no adivinando si un texto parece malicioso.",
+      en: "Policy layer between an agent and its tools, as a library or as a proxy for any MCP server. It stops prompt injection by checking where each argument came from, not by guessing whether a text looks malicious.",
+    },
+    learned: {
+      es: "Preguntar por todo no es seguridad. En mis 48 escenarios frena 22 de 24 ataques, igual que preguntar siempre, con 5 interrupciones en vez de 20.",
+      en: "Asking about everything isn't security. In my 48 scenarios it stops 22 of 24 attacks, the same as always asking, with 5 interruptions instead of 20.",
+    },
+    tags: ["Python", "MCP", "Prompt injection", "TOML", "pytest"],
+    repoUrl: `${GITHUB_PROFILE}/toolgate`,
+  },
+  {
+    id: "cited-rag",
+    title: "cited-rag",
+    kind: { es: "IA aplicada · RAG", en: "Applied AI · RAG" },
+    description: {
+      es: "Preguntas en español o inglés sobre una carpeta de Markdown. Combina BM25 y embeddings, cita las líneas que usó, quita las frases que no puede respaldar y avisa cuando la respuesta no está.",
+      en: "Questions in English or Spanish about a folder of Markdown. It combines BM25 and embeddings, cites the lines it used, removes the sentences it can't back up and says when the answer isn't there.",
+    },
+    learned: {
+      es: "Mi primera búsqueda híbrida era peor que usar solo embeddings. Medirla en dos idiomas mostró por qué, y el acierto en el primer resultado subió de 0.52 a 0.67.",
+      en: "My first hybrid search was worse than embeddings alone. Measuring it in two languages showed why, and first-result accuracy went from 0.52 to 0.67.",
+    },
+    tags: ["Python", "RAG", "Embeddings", "ONNX", "SQLite", "FastAPI"],
+    repoUrl: `${GITHUB_PROFILE}/cited-rag`,
+  },
   {
     id: "unity-lens",
     title: "unity-lens",
@@ -128,6 +159,52 @@ export const projects: Project[] = [
     },
     tags: ["Python", "MCP", "Ollama", "BM25", "pytest"],
     repoUrl: `${GITHUB_PROFILE}/unity-lens`,
+  },
+  {
+    id: "evalgate",
+    title: "evalgate",
+    kind: { es: "IA aplicada · Evals", en: "Applied AI · Evals" },
+    description: {
+      es: "Pruebas de regresión para prompts y modelos. Corre los mismos casos antes y después de un cambio, separa una caída real del ruido y frena el CI solo cuando hay evidencia.",
+      en: "Regression tests for prompts and models. It runs the same cases before and after a change, tells a real drop from noise and fails CI only when there is evidence.",
+    },
+    learned: {
+      es: "Un CI que falla ante cualquier bajada se equivoca la mitad de las veces. Con estadística pareada, las falsas alarmas bajan de 49% a 4% con 100 casos.",
+      en: "A CI that fails on any drop is wrong half of the time. With paired statistics, false alarms go from 49% to 4% with 100 cases.",
+    },
+    tags: ["Python", "Evals", "CI", "Ollama", "SQLite"],
+    repoUrl: `${GITHUB_PROFILE}/evalgate`,
+  },
+  {
+    id: "invoice-lens",
+    title: "invoice-lens",
+    kind: { es: "IA aplicada · Documentos", en: "Applied AI · Documents" },
+    description: {
+      es: "Lee facturas en PDF de Panamá y las convierte en datos validados: ITBMS, RUC, sumas y duplicados. Primero reglas, luego un modelo opcional, y lo que no se puede comprobar va a una página de revisión.",
+      en: "Reads PDF invoices from Panama into validated data: ITBMS, RUC, sums and duplicates. Rules first, then an optional model, and what can't be proved goes to a review page.",
+    },
+    learned: {
+      es: "Lo importante no es leer todo, sino no aprobar algo mal. En 240 facturas sintéticas, las 80 que las reglas no entendieron fueron a revisión y ninguna se aprobó con error.",
+      en: "What matters isn't reading everything, it's not approving something wrong. Out of 240 synthetic invoices, the 80 that the rules didn't understand went to review and none was approved with an error.",
+    },
+    tags: ["Python", "FastAPI", "LLM", "PDF", "SQLite"],
+    repoUrl: `${GITHUB_PROFILE}/invoice-lens`,
+  },
+  {
+    id: "agent-arena",
+    title: "agent-arena",
+    kind: { es: "IA aplicada · IA de juegos", en: "Applied AI · Game AI" },
+    description: {
+      es: "Máquina de estados, behavior tree, utility, GOAP, MCTS y un LLM juegan el mismo juego táctico. Un visor en el navegador muestra cada partida y qué estaba pensando cada agente.",
+      en: "State machine, behavior tree, utility, GOAP, MCTS and an LLM play the same tactics game. A browser viewer shows each match and what every agent was thinking.",
+    },
+    learned: {
+      es: "Mirar hacia adelante le gana a las reglas escritas a mano: MCTS ganó el 83% de sus partidas. El LLM era diminuto (135M) y falló la jugada en 89% de sus turnos.",
+      en: "Looking ahead beats hand-written rules: MCTS won 83% of its games. The LLM was tiny (135M) and failed to give a legal move in 89% of its turns.",
+    },
+    tags: ["TypeScript", "MCTS", "GOAP", "LLM", "Vite"],
+    repoUrl: `${GITHUB_PROFILE}/agent-arena`,
+    demoUrl: "https://cxnieto.github.io/agent-arena/",
   },
   {
     id: "cross-games",
@@ -300,6 +377,8 @@ export const stack: StackGroup[] = [
       { name: "Piper TTS", ai: true },
       { name: { es: "Agentes con herramientas", en: "Tool-using agents" }, ai: true },
       { name: "MCP", ai: true },
+      { name: "RAG", ai: true },
+      { name: "Embeddings", ai: true },
       { name: { es: "Evaluaciones (evals)", en: "Evals" }, ai: true },
       { name: "Prompt design", ai: true },
     ],
@@ -310,6 +389,7 @@ export const stack: StackGroup[] = [
       { name: "Node.js" },
       { name: "TypeScript", ai: true },
       { name: "Fastify" },
+      { name: "FastAPI", ai: true },
       { name: "Socket.IO" },
       { name: "PostgreSQL" },
       { name: "SQLite", ai: true },

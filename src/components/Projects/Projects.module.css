@@ -50,6 +50,19 @@
   letter-spacing: 0.06em;
 }
 
+.links {
+  display: flex;
+  gap: 1rem;
+}
+
+.demo {
+  position: relative;
+  z-index: 1;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .code {
   font-size: 0.85rem;
   font-weight: 600;
