@@ -207,6 +207,81 @@ export const projects: Project[] = [
     demoUrl: "https://cxnieto.github.io/agent-arena/",
   },
   {
+    id: "durable-agent",
+    title: "durable-agent",
+    kind: { es: "IA aplicada · Agentes confiables", en: "Applied AI · Reliable agents" },
+    description: {
+      es: "Si el proceso muere justo después de reembolsar un pedido, ¿el agente reembolsa dos veces? Esta librería sin dependencias retoma el trabajo donde quedó y, si no puede saber qué pasó, le pregunta a una persona.",
+      en: "If the process dies right after refunding an order, does the agent refund twice? This library without dependencies continues where it was and, when it can't know what happened, asks a person.",
+    },
+    learned: {
+      es: "Lo difícil es el paso que quedó a medias. Maté al agente en sus 40 puntos posibles: empezar de nuevo repitió algo en 26 casos, y durable-agent en ninguno.",
+      en: "The hard part is the step left halfway. I killed the agent at its 40 possible points: starting again repeated something in 26 cases, and durable-agent in none.",
+    },
+    tags: ["Python", "Agents", "SQLite", "Fault injection"],
+    repoUrl: `${GITHUB_PROFILE}/durable-agent`,
+  },
+  {
+    id: "intent-router",
+    title: "intent-router",
+    kind: { es: "Machine learning · NLP", en: "Machine learning · NLP" },
+    description: {
+      es: "Un clasificador entrenado que decide en unos 3 ms si una orden de voz es una acción conocida o necesita un LLM. Nació de las reglas de NEO y sabe decir cuándo no está seguro.",
+      en: "A trained classifier that decides in about 3 ms whether a voice command is a known action or needs an LLM. It comes from the rules of NEO and can say when it isn't sure.",
+    },
+    learned: {
+      es: "Saber cuándo no actuar vale más que acertar siempre: con 180 frases, las reglas hicieron 16 acciones equivocadas, un LLM de 7B hizo 28 y el clasificador 2.",
+      en: "Knowing when not to act is worth more than always guessing: on 180 phrases, the rules did 16 wrong actions, a 7B LLM did 28 and the classifier 2.",
+    },
+    tags: ["Python", "NumPy", "Embeddings", "Calibration", "ONNX"],
+    repoUrl: `${GITHUB_PROFILE}/intent-router`,
+  },
+  {
+    id: "bare-llm",
+    title: "bare-llm",
+    kind: { es: "C++ · Inferencia de LLM", en: "C++ · LLM inference" },
+    description: {
+      es: "Un modelo de lenguaje funcionando desde cero en unas 1.200 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
+      en: "A language model running from scratch in about 1,200 lines of C++20, with no libraries: it reads the GGUF file, splits the text into tokens, runs the transformer and writes the answer.",
+    },
+    learned: {
+      es: "Que el texto suene bien no prueba nada. Lo comparé con una referencia exacta: el mismo token en 350 de 350 posiciones. llama.cpp sigue siendo unas 6 veces más rápido.",
+      en: "Text that sounds right proves nothing. I compared it with an exact reference: the same token in 350 of 350 positions. llama.cpp is still about 6 times faster.",
+    },
+    tags: ["C++20", "Transformer", "GGUF", "CMake"],
+    repoUrl: `${GITHUB_PROFILE}/bare-llm`,
+  },
+  {
+    id: "ask-sql",
+    title: "ask-sql",
+    kind: { es: "IA aplicada · Datos", en: "Applied AI · Data" },
+    description: {
+      es: "Preguntas en español o inglés a una base de datos. El modelo escribe el SQL, la propia base rechaza lo que no sea una lectura segura y la consulta siempre queda a la vista.",
+      en: "Questions in Spanish or English to a database. The model writes the SQL, the database itself refuses anything that isn't a safe read, and the query is always visible.",
+    },
+    learned: {
+      es: "Enseñarle al modelo los valores de las columnas sumó más que usar uno más grande: de 20 a 33 aciertos en 40. Y mis pruebas de ataque encontraron una fuga real con NATURAL JOIN.",
+      en: "Showing the model the values of the columns helped more than a bigger one: from 20 to 33 right out of 40. And my attack tests found a real leak with NATURAL JOIN.",
+    },
+    tags: ["Python", "LLM", "SQLite", "Security", "Evals"],
+    repoUrl: `${GITHUB_PROFILE}/ask-sql`,
+  },
+  {
+    id: "llm-relay",
+    title: "llm-relay",
+    kind: { es: "IA aplicada · Infraestructura", en: "Applied AI · Infrastructure" },
+    description: {
+      es: "Una puerta de entrada a las APIs de modelos: si un proveedor falla prueba el siguiente, respeta un presupuesto diario, reutiliza respuestas y muestra en un panel lo que costó cada llamada.",
+      en: "A gateway to model APIs: if a provider fails it tries the next one, it keeps a daily budget, reuses answers and shows in a panel what every call cost.",
+    },
+    learned: {
+      es: "Un límite de gasto solo sirve si aguanta muchas llamadas a la vez: con 200 simultáneas y proveedores simulados, el gasto quedó en $0.0198 de $0.0200.",
+      en: "A spending limit only works if it holds with many calls at once: with 200 at a time and simulated providers, the spend stayed at $0.0198 of $0.0200.",
+    },
+    tags: ["Python", "FastAPI", "Streaming", "Observability"],
+    repoUrl: `${GITHUB_PROFILE}/llm-relay`,
+  },
+  {
     id: "cross-games",
     title: "Cross-Games",
     kind: { es: "Full-stack · tiempo real", en: "Full-stack · real-time" },
