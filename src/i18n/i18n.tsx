@@ -53,6 +53,8 @@ const ui = {
   },
   "projects.learned": { es: "Aprendí", en: "Learned" },
   "projects.code": { es: "Código", en: "Code" },
+  "projects.more": { es: "Ver los demás proyectos", en: "See the other projects" },
+  "projects.less": { es: "Ver menos", en: "Show less" },
   "projects.demo": { es: "Demo", en: "Demo" },
 
   "learning.kicker": { es: "Aprendiendo en público", en: "Learning in public" },

@@ -114,7 +114,40 @@ export interface Project {
   demoUrl?: string;
 }
 
+/** The ones with a full card, in this order. The rest go in a short list. */
+export const featured = ["durable-agent", "bug-fixer", "study-tutor", "intent-router", "cited-rag", "bare-llm"];
+
 export const projects: Project[] = [
+  {
+    id: "bug-fixer",
+    title: "bug-fixer",
+    kind: { es: "IA aplicada · Reparación de código", en: "Applied AI · Program repair" },
+    description: {
+      es: "Le das un proyecto de Python con una prueba que falla. Localiza las líneas sospechosas, busca el arreglo en una copia aislada, con o sin LLM, y solo lo acepta si pasan todas las pruebas.",
+      en: "You give it a Python project with a failing test. It finds the suspicious lines, looks for the fix on an isolated copy, with or without an LLM, and accepts it only if the whole suite passes.",
+    },
+    learned: {
+      es: "Pasar las pruebas no es estar bien. En 24 bugs míos, buscar sin IA y luego usar un modelo de 7B arregló 15. Otros 2 arreglos engañaban a las pruebas visibles, y solo las ocultas los vieron.",
+      en: "Passing the tests isn't being right. On 24 bugs of mine, searching without AI and then using a 7B model fixed 15. Another 2 fixes fooled the visible tests, and only the hidden ones saw it.",
+    },
+    tags: ["Python", "LLM", "Agents", "Docker", "pytest"],
+    repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
+  },
+  {
+    id: "study-tutor",
+    title: "study-tutor",
+    kind: { es: "App local · Estudio", en: "Local app · Study" },
+    description: {
+      es: "Convierte los PDF de una materia en guía, tarjetas con su página y un repaso diario con repetición espaciada. Corre en tu computadora, sin cuenta y sin internet.",
+      en: "Turns the PDFs of a course into a guide, cards with their page and a daily review with spaced repetition. It runs on your computer, without an account and without internet.",
+    },
+    learned: {
+      es: "Leer las respuestas del modelo, no solo contarlas: una tarjeta falsa pasó mi control de citas porque usaba las mismas palabras al revés. Ahora siempre se ve la frase original.",
+      en: "Read what the model answers, don't just count it: a false card passed my quote check because it used the same words the other way round. Now the original sentence is always shown.",
+    },
+    tags: ["Python", "FastAPI", "SQLite", "FSRS", "Ollama"],
+    repoUrl: `${GITHUB_PROFILE}/study-tutor`,
+  },
   {
     id: "toolgate",
     title: "toolgate",

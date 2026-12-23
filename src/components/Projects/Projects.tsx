@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { useI18n } from "../../i18n/i18n";
-import { projects } from "../../data/content";
+import { featured, projects } from "../../data/content";
 import styles from "./Projects.module.css";
+
+const top = featured.map((id) => projects.find((p) => p.id === id)!);
+const rest = projects.filter((p) => !featured.includes(p.id));
 
 function Projects() {
   const { t, pick } = useI18n();
+  const [open, setOpen] = useState(false);
 
   return (
     <section id="proyectos" className="section">
@@ -13,7 +18,7 @@ function Projects() {
         <p className="lead">{t("projects.lead")}</p>
       </div>
       <div className={styles.grid}>
-        {projects.map((p, i) => (
+        {top.map((p, i) => (
           <article key={p.id} className={`${styles.card} reveal`} style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
             <div className={styles.head}>
               <span className={styles.kind}>{pick(p.kind)}</span>
@@ -53,6 +58,26 @@ function Projects() {
           </article>
         ))}
       </div>
+      <button className={styles.more} type="button" aria-expanded={open} aria-controls="more-projects" onClick={() => setOpen(!open)}>
+        {open ? t("projects.less") : `${t("projects.more")} (${rest.length})`}
+      </button>
+      <ul id="more-projects" className={styles.rest} hidden={!open}>
+        {rest.map((p) => (
+          <li key={p.id}>
+            <h3>
+              <a href={p.repoUrl} target="_blank" rel="noopener noreferrer">
+                {p.title} ↗
+              </a>
+              {p.demoUrl && (
+                <a className={styles.restDemo} href={p.demoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t("projects.demo")}: ${p.title}`}>
+                  {t("projects.demo")} ↗
+                </a>
+              )}
+            </h3>
+            <p>{pick(p.description)}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
