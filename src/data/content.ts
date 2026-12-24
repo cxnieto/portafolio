@@ -121,16 +121,16 @@ export const projects: Project[] = [
   {
     id: "bug-fixer",
     title: "bug-fixer",
-    kind: { es: "IA aplicada · Reparación de código", en: "Applied AI · Program repair" },
+    kind: { es: "IA aplicada · Agente de código", en: "Applied AI · Coding agent" },
     description: {
-      es: "Le das un proyecto de Python con una prueba que falla. Localiza las líneas sospechosas, busca el arreglo en una copia aislada, con o sin LLM, y solo lo acepta si pasan todas las pruebas.",
-      en: "You give it a Python project with a failing test. It finds the suspicious lines, looks for the fix on an isolated copy, with or without an LLM, and accepts it only if the whole suite passes.",
+      es: "Un agente que va de un issue de GitHub a un pull request: escribe una prueba que reproduce el fallo, propone el arreglo, corre las pruebas en Docker y anota cada decisión. Solo una persona puede enviarlo.",
+      en: "An agent that goes from a GitHub issue to a pull request: it writes a test that reproduces the bug, proposes the fix, runs the tests in Docker and logs every decision. Only a person can send it.",
     },
     learned: {
-      es: "Pasar las pruebas no es estar bien. En 24 bugs míos, buscar sin IA y luego usar un modelo de 7B arregló 15. Otros 2 arreglos engañaban a las pruebas visibles, y solo las ocultas los vieron.",
-      en: "Passing the tests isn't being right. On 24 bugs of mine, searching without AI and then using a 7B model fixed 15. Another 2 fixes fooled the visible tests, and only the hidden ones saw it.",
+      es: "Medir antes de presumir. En 60 casos de SWE-bench Lite, con un modelo local de 14B, el agente resolvió 6 y una sola respuesta del mismo modelo, 5: sin ventaja clara. La causa más probable: solo 8 de sus 43 pruebas que fallaban mostraban el fallo real.",
+      en: "Measure before you boast. On 60 SWE-bench Lite cases, with a local 14B model, the agent solved 6 and a single answer from the same model solved 5: no clear advantage. The likely cause: only 8 of its 43 failing tests showed the real bug.",
     },
-    tags: ["Python", "LLM", "Agents", "Docker", "pytest"],
+    tags: ["Python", "Agents", "LLM", "Docker", "SWE-bench"],
     repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
   },
   {
