@@ -17,6 +17,11 @@
   overflow: hidden;
 }
 
+/* With an odd number of cards the first one takes the whole row. */
+.card:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .card::before {
   content: "";
   position: absolute;

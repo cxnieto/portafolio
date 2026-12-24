@@ -144,9 +144,24 @@ export interface Project {
 }
 
 /** The ones with a full card, in this order. The rest go in a short list. */
-export const featured = ["durable-agent", "bug-fixer", "study-tutor", "intent-router", "cited-rag", "bare-llm"];
+export const featured = ["spanbook", "durable-agent", "bug-fixer", "study-tutor", "intent-router", "cited-rag", "bare-llm"];
 
 export const projects: Project[] = [
+  {
+    id: "spanbook",
+    title: "spanbook",
+    kind: { es: "IA aplicada · Evals de LLM", en: "Applied AI · LLM evals" },
+    description: {
+      es: "Una plataforma propia para ver y evaluar apps con LLM, del estilo de Langfuse pero para una sola PC. Un SDK de Python registra cada llamada con sus tokens, costo y latencia; el panel compara versiones de prompt con pruebas estadísticas y CI frena las que empeoran.",
+      en: "My own platform to trace and evaluate LLM apps, in the style of Langfuse but for a single PC. A Python SDK records every call with its tokens, cost and latency; the panel compares prompt versions with statistical tests, and CI stops the ones that get worse.",
+    },
+    learned: {
+      es: "Un juez que se equivoca esconde las caídas. En simulación, con 200 casos y una caída real de 8 puntos, las reglas exactas la detectan el 53% de las veces y un juez imperfecto, el 31%. Por eso hay que calibrarlo contra etiquetas humanas antes de creerle.",
+      en: "A judge that makes mistakes hides the drops. In simulation, with 200 cases and a real drop of 8 points, exact rules catch it 53% of the time and an imperfect judge 31%. That is why it has to be calibrated against human labels before I believe it.",
+    },
+    tags: ["Python", "FastAPI", "Postgres", "React", "TypeScript", "Docker", "Evals"],
+    repoUrl: `${GITHUB_PROFILE}/spanbook`,
+  },
   {
     id: "bug-fixer",
     title: "bug-fixer",
