@@ -134,6 +134,22 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
   },
   {
+    id: "dreamcart",
+    title: "dreamcart",
+    kind: { es: "Experimento · Modelo del mundo", en: "Experiment · World model" },
+    description: {
+      es: "Un juego sin código de juego: una red neuronal miró 200 mil cuadros de un Breakout y aprendió a dibujar el siguiente a partir de los 4 anteriores y del botón que tocas. Se juega en el navegador junto al juego real para ver dónde se equivoca.",
+      en: "A game with no game code: a neural network watched 200,000 frames of Breakout and learned to draw the next one from the last four and the button you press. It plays in the browser next to the real game, so you can see where it goes wrong.",
+    },
+    learned: {
+      es: "Un modelo que solo copia cuadros reales se derrumba con sus propios errores: la pelota aguantaba 2 pasos. Entrenarlo sobre lo que él mismo dibuja la llevó a 17. La paleta todavía se deshace.",
+      en: "A model that only copies real frames collapses on its own mistakes: the ball lasted 2 steps. Training it on what it draws itself took that to 17. The paddle still falls apart.",
+    },
+    tags: ["PyTorch", "World model", "ONNX", "WebAssembly", "Game AI"],
+    repoUrl: `${GITHUB_PROFILE}/dreamcart`,
+    demoUrl: "https://cxnieto.github.io/dreamcart/",
+  },
+  {
     id: "code-atlas",
     title: "code-atlas",
     kind: { es: "Herramienta de desarrollo · Análisis de código", en: "Developer tool · Code analysis" },
