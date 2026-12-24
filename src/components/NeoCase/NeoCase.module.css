@@ -266,6 +266,26 @@
   color: var(--accent);
 }
 
+.beta {
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid rgba(100, 255, 218, 0.25);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--bg-elev);
+}
+
+.betaTag {
+  margin-bottom: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.measured {
+  max-width: 70ch;
+  margin-bottom: 1.4rem;
+  color: var(--text-dim);
+}
+
 @media (max-width: 820px) {
   .cols {
     grid-template-columns: 1fr;

@@ -4,6 +4,7 @@ export const GITHUB_PROFILE = "https://github.com/cxnieto";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/christian-xavier-nieto/";
 export const CONTACT_EMAIL = "christianxnietog@gmail.com";
 export const NEO_REPO = `${GITHUB_PROFILE}/neo`;
+export const NEO_BETA = `${NEO_REPO}/pull/2`;
 
 export interface Stage {
   id: string;
@@ -31,13 +32,13 @@ export const neoStages: Stage[] = [
     id: "wake",
     name: { es: "Despertar", en: "Wake" },
     what: {
-      es: "Solo se activa al escuchar \"Neo\". Lo demás no se procesa ni se guarda.",
-      en: "Only activates when it hears \"Neo\". Everything else is neither processed nor stored.",
+      es: "Solo se activa al escuchar \"Neo\". Lo demás se transcribe en tu PC solo para saber si te diriges a él, y se descarta.",
+      en: "Only activates when it hears \"Neo\". Everything else is transcribed on your PC only to check if you are talking to it, then discarded.",
     },
     how: ["Wake word", "Barge-in"],
     lesson: {
-      es: "La privacidad es una decisión de diseño, no un ajuste: si no escuchas, no puedes filtrar datos.",
-      en: "Privacy is a design decision, not a setting: what you never hear, you can never leak.",
+      es: "La privacidad es una decisión de diseño, no un ajuste: lo que no guardas, no se puede filtrar.",
+      en: "Privacy is a design decision, not a setting: what you never store, you can never leak.",
     },
   },
   {
@@ -95,12 +96,40 @@ export const neoStages: Stage[] = [
 ];
 
 export const neoDecisions: L[] = [
-  { es: "100% local: la voz nunca sale del equipo.", en: "100% local: voice never leaves the machine." },
+  { es: "Local por defecto: el audio nunca sale del equipo; los respaldos en línea solo reciben texto.", en: "Local by default: audio never leaves the machine; online fallbacks only receive text." },
   { es: "Reglas antes que LLM para comandos simples.", en: "Rules before the LLM for simple commands." },
   { es: "Fallbacks en cada capa: CPU, Groq, edge-tts.", en: "Fallbacks at every layer: CPU, Groq, edge-tts." },
   { es: "Seguridad por niveles, verificación de voz y auditoría.", en: "Tiered safety, voice ID and audit log." },
   { es: "Memoria persistente en SQLite entre sesiones.", en: "Persistent SQLite memory across sessions." },
   { es: "Pruebas automatizadas con unittest. Licencia MIT.", en: "Automated tests with unittest. MIT licensed." },
+];
+
+/** NEO 2.0 is a beta in a draft pull request: every line here is in its code, and no speed is claimed. */
+export const neoBeta: L[] = [
+  {
+    es: "Empieza a decidir a los 300 ms de silencio y solo se adelanta con órdenes seguras.",
+    en: "Starts deciding after 300 ms of silence and only acts early on safe commands.",
+  },
+  {
+    es: "Responde con mis PDF citando la página, o dice que no está.",
+    en: "Answers from my PDFs citing the page, or says it isn't there.",
+  },
+  {
+    es: "Convierte la grabación de una clase en entregas por confirmar.",
+    en: "Turns a class recording into deadlines for me to confirm.",
+  },
+  {
+    es: "Una política decide qué puede hacer el LLM, qué necesita mi permiso y qué no.",
+    en: "A policy decides what the LLM may do, what needs my permission and what is denied.",
+  },
+  {
+    es: "Panel web con historial, latencia por etapa y motivo de cada fallo.",
+    en: "Web panel with history, latency per stage and the reason for each failure.",
+  },
+  {
+    es: "Instalador para Windows que el CI instala, actualiza y desinstala en cada cambio.",
+    en: "Windows installer that CI installs, updates and uninstalls on every change.",
+  },
 ];
 
 export interface Project {
@@ -483,11 +512,11 @@ export const learning: LearningItem[] = [
     },
   },
   {
-    status: "next",
-    title: { es: "NEO 2.0: RAG + evaluaciones", en: "NEO 2.0: RAG + evals" },
+    status: "now",
+    title: { es: "NEO 2.0: medirlo con voz real", en: "NEO 2.0: measuring it with a real voice" },
     detail: {
-      es: "Que NEO responda con mis propios apuntes y medir automáticamente qué tan bien lo hace.",
-      en: "Let NEO answer from my own notes and automatically measure how well it does.",
+      es: "La beta ya está programada. Falta medir su latencia y sus respuestas con mis apuntes en mi PC.",
+      en: "The beta is built. Its latency and its answers from my notes are still to be measured on my PC.",
     },
   },
   {

@@ -43,6 +43,13 @@ const ui = {
   "neo.pause": { es: "Pausar", en: "Pause" },
   "neo.decisions": { es: "Decisiones de ingeniería", en: "Engineering decisions" },
   "neo.repo": { es: "Ver código en GitHub", en: "View code on GitHub" },
+  "neo.beta.tag": { es: "Beta · en pruebas", en: "Beta · in testing" },
+  "neo.beta.title": { es: "NEO 2.0: siete de mis proyectos en uno", en: "NEO 2.0: seven of my projects in one" },
+  "neo.beta.measured": {
+    es: "Medido: en 192 frases de prueba, el router entrenado sube los aciertos de 71 a 110 y baja las acciones equivocadas de 5 a 3. Las frases las escribió un LLM. Falta medir la latencia con voz real.",
+    en: "Measured: on 192 test phrases, the trained router raises correct actions from 71 to 110 and lowers wrong ones from 5 to 3. The phrases were written by an LLM. Latency with a real voice is still to be measured.",
+  },
+  "neo.beta.link": { es: "Ver la beta en GitHub", en: "See the beta on GitHub" },
   "neo.step": { es: "Etapa", en: "Stage" },
 
   "projects.kicker": { es: "Más proyectos", en: "More projects" },

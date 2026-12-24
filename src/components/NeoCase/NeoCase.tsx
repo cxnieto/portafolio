@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/i18n";
-import { NEO_REPO, neoDecisions, neoStages } from "../../data/content";
+import { NEO_BETA, NEO_REPO, neoBeta, neoDecisions, neoStages } from "../../data/content";
 import styles from "./NeoCase.module.css";
 
 const icons: Record<string, string> = {
@@ -113,6 +113,20 @@ function NeoCase() {
         </ul>
         <a href={NEO_REPO} className="btn btnGhost" target="_blank" rel="noopener noreferrer">
           {t("neo.repo")} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div className={`${styles.decisions} ${styles.beta} reveal`}>
+        <p className={styles.betaTag}>{t("neo.beta.tag")}</p>
+        <h3>{t("neo.beta.title")}</h3>
+        <ul>
+          {neoBeta.map((b) => (
+            <li key={b.en}>{pick(b)}</li>
+          ))}
+        </ul>
+        <p className={styles.measured}>{t("neo.beta.measured")}</p>
+        <a href={NEO_BETA} className="btn btnGhost" target="_blank" rel="noopener noreferrer">
+          {t("neo.beta.link")} <span aria-hidden="true">↗</span>
         </a>
       </div>
     </section>
