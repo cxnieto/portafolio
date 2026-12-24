@@ -134,6 +134,21 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
   },
   {
+    id: "cuentista",
+    title: "cuentista",
+    kind: { es: "LLM desde cero · Español", en: "LLM from scratch · Spanish" },
+    description: {
+      es: "Un modelo de lenguaje pequeño que escribe cuentos en español, sin pesos preentrenados: mi tokenizador, mi transformer en PyTorch, 143 libros de dominio público y un entrenamiento de 150 minutos en GitHub Actions. Se exporta a GGUF y lo corre bare-llm, mi motor en C++.",
+      en: "A small language model that writes stories in Spanish, with no pretrained weights: my tokenizer, my PyTorch transformer, 143 public-domain books and a 150-minute training run on GitHub Actions. It exports to GGUF and runs on bare-llm, my C++ engine.",
+    },
+    learned: {
+      es: "Entrenar y servir son dos programas que deben coincidir: bare-llm y PyTorch dan el mismo token más probable en 52 de 52 posiciones. Perplejidad 75.5 en libros que no vio, contra 1,109 de la línea base.",
+      en: "Training and serving are two programs that must agree: bare-llm and PyTorch give the same most likely token in 52 of 52 positions. Perplexity 75.5 on books it never saw, against 1,109 for the baseline.",
+    },
+    tags: ["PyTorch", "Transformer", "Tokenizer", "GGUF", "C++"],
+    repoUrl: `${GITHUB_PROFILE}/cuentista`,
+  },
+  {
     id: "dreamcart",
     title: "dreamcart",
     kind: { es: "Experimento · Modelo del mundo", en: "Experiment · World model" },
