@@ -394,14 +394,14 @@ export const projects: Project[] = [
     title: "bare-llm",
     kind: { es: "C++ · Inferencia de LLM", en: "C++ · LLM inference" },
     description: {
-      es: "Un modelo de lenguaje funcionando desde cero en unas 1.200 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
-      en: "A language model running from scratch in about 1,200 lines of C++20, with no libraries: it reads the GGUF file, splits the text into tokens, runs the transformer and writes the answer.",
+      es: "Un modelo de lenguaje funcionando desde cero en unas 1.300 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
+      en: "A language model running from scratch in about 1,300 lines of C++20, with no libraries: it reads the GGUF file, splits the text into tokens, runs the transformer and writes the answer.",
     },
     learned: {
-      es: "Que el texto suene bien no prueba nada. Lo comparé con una referencia exacta: el mismo token en 350 de 350 posiciones. llama.cpp sigue siendo unas 6 veces más rápido.",
-      en: "Text that sounds right proves nothing. I compared it with an exact reference: the same token in 350 of 350 positions. llama.cpp is still about 6 times faster.",
+      es: "Que el texto suene bien no prueba nada, así que comparo cada token con una referencia: coincide en 350 de 350 posiciones con SmolLM2 y en 309 de 309 con Qwen2.5 1.5B. llama.cpp sigue siendo unas 6 veces más rápido.",
+      en: "Text that sounds right proves nothing, so I compare every token with a reference: it matches in 350 of 350 positions with SmolLM2 and 309 of 309 with Qwen2.5 1.5B. llama.cpp is still about 6 times faster.",
     },
-    tags: ["C++20", "Transformer", "GGUF", "CMake"],
+    tags: ["C++20", "Transformer", "GGUF", "Qwen2.5", "CMake"],
     repoUrl: `${GITHUB_PROFILE}/bare-llm`,
   },
   {
