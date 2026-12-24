@@ -163,6 +163,22 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
   },
   {
+    id: "grounded-npc",
+    title: "grounded-npc",
+    kind: { es: "IA en videojuegos · LLM local", en: "Game AI · Local LLM" },
+    description: {
+      es: "Un paquete de Unity 6 para personajes que hablan con un modelo que corre en tu PC. El modelo propone una frase y una acción; un juez revisa que sea posible, un planificador GOAP busca los pasos y cada personaje tiene su propia memoria. Incluye una demo jugable para Windows.",
+      en: "A Unity 6 package for characters that talk using a model running on your own PC. The model proposes a line and an action; a judge checks that it's possible, a GOAP planner finds the steps and each character has its own memory. It includes a playable Windows demo.",
+    },
+    learned: {
+      es: "El modelo propone y el juego decide. Con qwen3.5 9B y 20 pedidos que aparté antes de ajustar, tres veces cada uno, cumplió 21 de 30 y no cambió nada indebido en los otros 30. Respuesta completa: 1.12 s de mediana en mi laptop.",
+      en: "The model proposes and the game decides. With qwen3.5 9B and 20 requests I set apart before tuning, three times each, it did 21 of 30 and changed nothing it shouldn't in the other 30. Whole reply: 1.12 s median on my laptop.",
+    },
+    tags: ["Unity 6", "C#", "GOAP", "Ollama", "BM25"],
+    repoUrl: `${GITHUB_PROFILE}/grounded-npc`,
+    demoUrl: `${GITHUB_PROFILE}/grounded-npc/releases/latest`,
+  },
+  {
     id: "cuentista",
     title: "cuentista",
     kind: { es: "LLM desde cero · Español", en: "LLM from scratch · Spanish" },
