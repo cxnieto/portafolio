@@ -49,7 +49,7 @@ const ui = {
     es: "Medido: en 192 frases de prueba, el router entrenado sube los aciertos de 71 a 110 y baja las acciones equivocadas de 5 a 3. Las frases las escribió un LLM. Falta medir la latencia con voz real.",
     en: "Measured: on 192 test phrases, the trained router raises correct actions from 71 to 110 and lowers wrong ones from 5 to 3. The phrases were written by an LLM. Latency with a real voice is still to be measured.",
   },
-  "neo.beta.link": { es: "Ver la beta en GitHub", en: "See the beta on GitHub" },
+  "neo.beta.link": { es: "Ver qué está medido y qué no", en: "See what is measured and what isn't" },
   "neo.step": { es: "Etapa", en: "Stage" },
 
   "projects.kicker": { es: "Más proyectos", en: "More projects" },

@@ -4,7 +4,7 @@ export const GITHUB_PROFILE = "https://github.com/cxnieto";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/christian-xavier-nieto/";
 export const CONTACT_EMAIL = "christianxnietog@gmail.com";
 export const NEO_REPO = `${GITHUB_PROFILE}/neo`;
-export const NEO_BETA = `${NEO_REPO}/pull/2`;
+export const NEO_BETA = `${NEO_REPO}#measurements`;
 
 export interface Stage {
   id: string;
@@ -104,7 +104,7 @@ export const neoDecisions: L[] = [
   { es: "Pruebas automatizadas con unittest. Licencia MIT.", en: "Automated tests with unittest. MIT licensed." },
 ];
 
-/** NEO 2.0 is a beta in a draft pull request: every line here is in its code, and no speed is claimed. */
+/** NEO 2.0 is a beta: every line here is in its code, and no speed is claimed. */
 export const neoBeta: L[] = [
   {
     es: "Empieza a decidir a los 300 ms de silencio y solo se adelanta con órdenes seguras.",
