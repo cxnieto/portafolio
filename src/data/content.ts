@@ -194,6 +194,21 @@ export const projects: Project[] = [
     demoUrl: `${GITHUB_PROFILE}/grounded-npc/releases/latest`,
   },
   {
+    id: "aula-lm",
+    title: "aula-lm",
+    kind: { es: "LoRA y evaluación · Español", en: "LoRA and evaluation · Spanish" },
+    description: {
+      es: "Qwen2.5 1.5B ajustado con LoRA para ayudar a estudiantes en español, contra el original con la misma evaluación. Los planes que respetan los días libres subieron de 58% a 96%, pero siguió peor las instrucciones generales: según las reglas que fijé antes de entrenar, no es mejor.",
+      en: "Qwen2.5 1.5B fine-tuned with LoRA to help students in Spanish, against the original with the same evaluation. Plans that respect the free days went from 58% to 96%, but it got worse at following general instructions: by the rules I set before training, it is not better.",
+    },
+    learned: {
+      es: "Especializar tiene un precio. Seguir instrucciones generales (IFEval) bajó de 33.1% a 25.1%, sobre todo las de formato. Sin una prueba fuera de mi tarea, habría publicado solo la mejora.",
+      en: "Specializing has a price. Following general instructions (IFEval) fell from 33.1% to 25.1%, mostly the ones about format. Without a test outside my task, I would have published only the gain.",
+    },
+    tags: ["PyTorch", "LoRA", "PEFT", "Evals", "GGUF", "Ollama"],
+    repoUrl: `${GITHUB_PROFILE}/aula-lm`,
+  },
+  {
     id: "cuentista",
     title: "cuentista",
     kind: { es: "LLM desde cero · Español", en: "LLM from scratch · Spanish" },
