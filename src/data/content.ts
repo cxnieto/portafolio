@@ -139,7 +139,8 @@ export interface Project {
   description: L;
   learned: L;
   tags: string[];
-  repoUrl: string;
+  /** Left out when the repository is private. */
+  repoUrl?: string;
   demoUrl?: string;
 }
 
@@ -310,7 +311,6 @@ export const projects: Project[] = [
       en: "The date of the last commit fixes more than any trick. It started 15 of 16 projects with traps I set, against 4 without it. I have not measured it on other people's repositories yet.",
     },
     tags: ["Python", "Node.js", "uv"],
-    repoUrl: `${GITHUB_PROFILE}/run-anything`,
   },
   {
     id: "samemachine",
@@ -689,6 +689,20 @@ export const projects: Project[] = [
     },
     tags: ["Unity 6", "C#", "URP", "HLSL"],
     repoUrl: `${GITHUB_PROFILE}/Wickwarden`,
+  },
+  {
+    id: "mallow-mogul",
+    title: "Mallow Mogul",
+    kind: { es: "Juego · Unity", en: "Game · Unity" },
+    description: {
+      es: "Idle clicker de malvaviscos: tocas, compras mejoras y edificios, y sigues ganando hasta 8 horas con el juego cerrado. Fue la base de Boomasaur, donde sigo esta idea.",
+      en: "Marshmallow idle clicker: you tap, buy upgrades and buildings, and keep earning for up to 8 hours with the game closed. It was the base for Boomasaur, where I carry on with this idea.",
+    },
+    learned: {
+      es: "Empezó como un proyecto más pequeño, Malva Clicker, y creció por partes: economía, ganancias sin conexión y guardado automático.",
+      en: "It started as a smaller project, Malva Clicker, and grew in parts: economy, offline earnings and autosave.",
+    },
+    tags: ["Unity 6", "C#", "URP"],
   },
   {
     id: "seedsort",

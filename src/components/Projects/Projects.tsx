@@ -34,15 +34,19 @@ function Projects() {
                     {t("projects.demo")} ↗
                   </a>
                 )}
-                <a
-                  className={styles.code}
-                  href={p.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${t("projects.code")}: ${p.title}`}
-                >
-                  {t("projects.code")} ↗
-                </a>
+                {p.repoUrl ? (
+                  <a
+                    className={styles.code}
+                    href={p.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${t("projects.code")}: ${p.title}`}
+                  >
+                    {t("projects.code")} ↗
+                  </a>
+                ) : (
+                  <span className={styles.private}>{t("projects.private")}</span>
+                )}
               </span>
             </div>
             <h3 className={styles.title}>{p.title}</h3>
@@ -65,9 +69,15 @@ function Projects() {
         {rest.map((p) => (
           <li key={p.id}>
             <h3>
-              <a href={p.repoUrl} target="_blank" rel="noopener noreferrer">
-                {p.title} ↗
-              </a>
+              {p.repoUrl ? (
+                <a href={p.repoUrl} target="_blank" rel="noopener noreferrer">
+                  {p.title} ↗
+                </a>
+              ) : (
+                <>
+                  {p.title} <span className={styles.private}>{t("projects.private")}</span>
+                </>
+              )}
               {p.demoUrl && (
                 <a className={styles.restDemo} href={p.demoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t("projects.demo")}: ${p.title}`}>
                   {t("projects.demo")} ↗
