@@ -440,7 +440,7 @@ export const projects: Project[] = [
     title: "bare-llm",
     kind: { es: "C++ · Inferencia de LLM", en: "C++ · LLM inference" },
     description: {
-      es: "Un modelo de lenguaje funcionando desde cero en unas 1.300 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
+      es: "Un modelo de lenguaje funcionando desde cero en unas 1,300 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
       en: "A language model running from scratch in about 1,300 lines of C++20, with no libraries: it reads the GGUF file, splits the text into tokens, runs the transformer and writes the answer.",
     },
     learned: {
@@ -654,6 +654,9 @@ export const stack: StackGroup[] = [
       { name: "RAG", ai: true },
       { name: "Embeddings", ai: true },
       { name: { es: "Evaluaciones (evals)", en: "Evals" }, ai: true },
+      { name: "PyTorch", ai: true },
+      { name: "LoRA", ai: true },
+      { name: "ONNX", ai: true },
       { name: "Prompt design", ai: true },
     ],
   },
@@ -665,7 +668,7 @@ export const stack: StackGroup[] = [
       { name: "Fastify" },
       { name: "FastAPI", ai: true },
       { name: "Socket.IO" },
-      { name: "PostgreSQL" },
+      { name: "PostgreSQL", ai: true },
       { name: "SQLite", ai: true },
       { name: "MySQL" },
       { name: "PHP" },
@@ -673,10 +676,10 @@ export const stack: StackGroup[] = [
   },
   {
     title: { es: "Front-end", en: "Front-end" },
-    items: [{ name: "React" }, { name: "Vite" }, { name: "Tailwind" }, { name: "HTML/CSS" }],
+    items: [{ name: "React", ai: true }, { name: "Vite" }, { name: "Tailwind" }, { name: "HTML/CSS" }],
   },
   {
     title: { es: "Fundamentos", en: "Foundations" },
-    items: [{ name: "C++" }, { name: "C#" }, { name: "Unity" }, { name: { es: "Estructuras de datos", en: "Data structures" } }, { name: "Git" }],
+    items: [{ name: "C++", ai: true }, { name: "C#" }, { name: "Unity" }, { name: { es: "Estructuras de datos", en: "Data structures" } }, { name: "Git" }, { name: "Docker", ai: true }, { name: "GitHub Actions", ai: true }],
   },
 ];
