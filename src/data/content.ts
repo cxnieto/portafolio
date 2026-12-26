@@ -144,7 +144,7 @@ export interface Project {
 }
 
 /** The ones with a full card, in this order. The rest go in a short list. */
-export const featured = ["spanbook", "durable-agent", "bug-fixer", "toolgate", "intent-router", "cited-rag", "bare-llm"];
+export const featured = ["spanbook", "durable-agent", "bug-fixer", "toolgate", "intent-router", "cited-rag", "bare-llm", "will-it-break", "neveroffline"];
 
 export const projects: Project[] = [
   {
@@ -176,6 +176,156 @@ export const projects: Project[] = [
     },
     tags: ["Python", "Agents", "LLM", "Docker", "SWE-bench"],
     repoUrl: `${GITHUB_PROFILE}/bug-fixer`,
+  },
+  {
+    id: "will-it-break",
+    title: "Will It Break?",
+    kind: { es: "Herramienta de desarrollo · Actualizaciones", en: "Developer tool · Upgrades" },
+    description: {
+      es: "Antes de actualizar una librería de Python, dice qué líneas de tu código dejarían de funcionar. Convierte cada uso en un programa mínimo y lo corre con las dos versiones, así que cada aviso trae su prueba. Sirve para cualquier librería de PyPI, sin lista de cambios conocidos.",
+      en: "Before you upgrade a Python library, it says which lines of your code would stop working. It turns each use into a tiny program and runs it with both versions, so every warning comes with its proof. It works with any library on PyPI, with no list of known changes.",
+    },
+    learned: {
+      es: "Ejecutar convence más que analizar. En 16 proyectos reales encontró líneas rotas en 15, y 81 de las 86 que señaló las había cambiado el propio proyecto en una versión posterior. Corregí fallos míos durante esas pruebas, así que no fue a ciegas.",
+      en: "Running beats guessing. In 16 real projects it found broken lines in 15, and the projects themselves had later changed 81 of the 86 lines it reported. I fixed mistakes of my own during those tests, so it was not a blind trial.",
+    },
+    tags: ["Python", "AST", "uv", "Testing"],
+    repoUrl: `${GITHUB_PROFILE}/will-it-break`,
+  },
+  {
+    id: "neveroffline",
+    title: "Never Offline",
+    kind: { es: "Librería web · Sin conexión", en: "Web library · Offline" },
+    description: {
+      es: "Agrega modo sin conexión a una web que ya existe con dos archivos y una línea. Lo que la gente escribe espera en su dispositivo y se envía en orden cuando vuelve la red. Incluye una prueba que usa la web en Chrome mientras corta la conexión, cierra el navegador y apaga el servidor.",
+      en: "Adds an offline mode to a website that already exists, with two files and one line. What people write waits on their device and is sent in order when the network returns. It includes a trial that uses the site in Chrome while it cuts the connection, closes the browser and kills the server.",
+    },
+    learned: {
+      es: "Si la conexión se corta, nadie sabe si el dato llegó. De 500 escrituras llegaron las 500 una sola vez, porque el servidor guarda una clave junto con el cambio. Sin esa parte, 100 de las 500 llegaron repetidas.",
+      en: "When a connection breaks, nobody knows whether the data arrived. All 500 of 500 writes arrived exactly once, because the server saves a key together with the change. Without that part, 100 of the 500 arrived more than once.",
+    },
+    tags: ["JavaScript", "Service Worker", "IndexedDB", "SQLite", "Playwright"],
+    repoUrl: `${GITHUB_PROFILE}/neveroffline`,
+  },
+  {
+    id: "whytrace",
+    title: "Why?",
+    kind: { es: "Herramienta de desarrollo · Depuración", en: "Developer tool · Debugging" },
+    description: {
+      es: "Haces clic en un valor mal en la pantalla, escribes el correcto y te lleva a la línea que lo causó, desde React hasta la consulta SQL. Prueba cada posible arreglo en la página real antes de señalar a nadie.",
+      en: "You click a wrong value on screen, type the right one, and it takes you to the line that caused it, from React down to the SQL query. It tries each possible fix on the real page before it blames anything.",
+    },
+    learned: {
+      es: "Cambiar un valor y mirar la pantalla prueba más que leer el código. De 47 errores visibles que sembré en una tienda de prueba, puso al culpable primero en 38 y nunca acusó al equivocado.",
+      en: "Changing a value and looking at the screen proves more than reading the code. Of 47 visible bugs I planted in a test shop, it named the culprit first in 38 and never blamed the wrong line.",
+    },
+    tags: ["React", "Python", "FastAPI", "SQL", "AST"],
+    repoUrl: `${GITHUB_PROFILE}/whytrace`,
+  },
+  {
+    id: "twinport",
+    title: "Old to New",
+    kind: { es: "Herramienta de desarrollo · Migraciones", en: "Developer tool · Migrations" },
+    description: {
+      es: "Usa a la vez una app vieja y su versión nueva, inventa sesiones y muestra dónde responden distinto. Lo probé pasando mi Mini Twitter de PHP a Python.",
+      en: "Uses an old app and its new version at the same time, makes up sessions and shows where they answer differently. I tried it by moving my Mini Twitter from PHP to Python.",
+    },
+    learned: {
+      es: "La app vieja también cambia sola: hay que usarla dos veces para saber qué es ruido. Mi primera versión tenía 11 diferencias en 100 sesiones; la terminada, ninguna en 200.",
+      en: "The old app also changes by itself, so you have to use it twice to know what is noise. My first version had 11 differences in 100 sessions; the finished one had none in 200.",
+    },
+    tags: ["Python", "PHP", "FastAPI", "Testing"],
+    repoUrl: `${GITHUB_PROFILE}/twinport`,
+  },
+  {
+    id: "headroom",
+    title: "What If",
+    kind: { es: "Herramienta de desarrollo · Rendimiento", en: "Developer tool · Performance" },
+    description: {
+      es: "Predice cuánto mejoraría un programa asyncio si una función fuera más rápida, antes de optimizarla. Graba una corrida y la repite en un reloj simulado.",
+      en: "Predicts how much an asyncio program would improve if one function were faster, before you optimize it. It records one run and replays it on a simulated clock.",
+    },
+    learned: {
+      es: "El porcentaje de un profiler no dice cuánto ganarías. En 78 predicciones, el error medio fue de 0.5 puntos; tomar el porcentaje del profiler fallaba por 29.",
+      en: "A profiler's percentage doesn't tell you what you would gain. Over 78 predictions the mean error was 0.5 points; taking the profiler's percentage was off by 29.",
+    },
+    tags: ["Python", "asyncio", "Profiling"],
+    repoUrl: `${GITHUB_PROFILE}/headroom`,
+  },
+  {
+    id: "by-example",
+    title: "Show Me the Result",
+    kind: { es: "App web · Datos", en: "Web app · Data" },
+    description: {
+      es: "Limpia una hoja de cálculo a partir de ejemplos: escribes cómo debe quedar una fila y encuentra la regla para las demás. Corre en el navegador, sin enviar los datos.",
+      en: "Cleans a spreadsheet from examples: you write how one row should look and it finds the rule for the rest. It runs in the browser, without sending the data anywhere.",
+    },
+    learned: {
+      es: "Lo importante es saber cuándo dudar. En 177 tareas de Microsoft que dejé apartadas, resolvió el 84% con cinco ejemplos y solo el 31% con uno.",
+      en: "What matters is knowing when to doubt. On 177 Microsoft tasks I kept apart, it solved 84% with five examples and only 31% with one.",
+    },
+    tags: ["JavaScript", "Program synthesis", "Web Workers"],
+    repoUrl: `${GITHUB_PROFILE}/by-example`,
+  },
+  {
+    id: "dress-rehearsal",
+    title: "Dress Rehearsal",
+    kind: { es: "Herramienta de desarrollo · Bases de datos", en: "Developer tool · Databases" },
+    description: {
+      es: "Ensaya un cambio de Postgres en una copia con tráfico y dice cuánto tiempo pararía a los usuarios, si pierde datos y si se puede deshacer.",
+      en: "Rehearses a Postgres change on a copy under traffic and says how long it would stop users, whether it loses data and whether it can be undone.",
+    },
+    learned: {
+      es: "Un cambio que tarda poco también puede parar toda la app por el bloqueo que pide. Juzgó como esperaba 18 de 20 cambios.",
+      en: "A quick change can still stop the whole app because of the lock it asks for. It judged 18 of 20 changes the way I expected.",
+    },
+    tags: ["Python", "PostgreSQL", "SQL"],
+    repoUrl: `${GITHUB_PROFILE}/dress-rehearsal`,
+  },
+  {
+    id: "fix-this-page",
+    title: "Fix This Page",
+    kind: { es: "Extensión de navegador · Accesibilidad", en: "Browser extension · Accessibility" },
+    description: {
+      es: "Repara webs difíciles de usar: texto sin contraste, botones sin nombre y controles que el teclado no alcanza. Todo pasa en tu navegador.",
+      en: "Repairs websites that are hard to use: pale text, buttons with no name and controls the keyboard cannot reach. Everything happens in your browser.",
+    },
+    learned: {
+      es: "Una herramienta puede comprobar que un botón tiene nombre, no que sea el correcto. En 20 páginas de plantillas públicas, los errores de axe-core bajaron de 124 a 2.",
+      en: "A tool can check that a button has a name, not that it is the right one. On 20 pages from public templates, axe-core errors went from 124 to 2.",
+    },
+    tags: ["JavaScript", "Chrome Extension", "WCAG", "axe-core"],
+    repoUrl: `${GITHUB_PROFILE}/fix-this-page`,
+  },
+  {
+    id: "run-anything",
+    title: "Run Anything",
+    kind: { es: "Herramienta de desarrollo · Entornos", en: "Developer tool · Environments" },
+    description: {
+      es: "Le das un repositorio y averigua cómo arrancarlo: instala las librerías como eran el día del último commit, lee los errores y corrige lo que falta. No es un sandbox: ejecuta código ajeno en tu PC.",
+      en: "You give it a repository and it works out how to start it: it installs the libraries as they were on the day of the last commit, reads the errors and supplies what is missing. It is not a sandbox: it runs other people's code on your PC.",
+    },
+    learned: {
+      es: "La fecha del último commit arregla más que cualquier truco. Arrancó 15 de 16 proyectos con trampas que preparé, contra 4 sin ella. Con repositorios ajenos aún no lo he medido.",
+      en: "The date of the last commit fixes more than any trick. It started 15 of 16 projects with traps I set, against 4 without it. I have not measured it on other people's repositories yet.",
+    },
+    tags: ["Python", "Node.js", "uv"],
+    repoUrl: `${GITHUB_PROFILE}/run-anything`,
+  },
+  {
+    id: "samemachine",
+    title: "Same Machine",
+    kind: { es: "Herramienta de desarrollo · Diagnóstico", en: "Developer tool · Diagnosis" },
+    description: {
+      es: "Para el clásico \"en mi PC sí funciona\": compara dos computadoras y encuentra qué diferencia causa el fallo, corriendo el programa con grupos de cambios cada vez más pequeños. No guarda el valor de ningún secreto.",
+      en: "For the classic \"it works on my machine\": it compares two computers and finds which difference causes the failure, by running the program with smaller and smaller groups of changes. It never saves the value of a secret.",
+    },
+    learned: {
+      es: "A veces la causa solo se puede probar desde el otro lado. En 40 búsquedas simuladas nombró la causa en 33 y en 6 solo pudo listarla. Falta probarlo entre dos computadoras reales.",
+      en: "Sometimes the cause can only be proved from the other side. In 40 simulated searches it named the cause in 33 and could only list it in 6. It has yet to be tried between two real computers.",
+    },
+    tags: ["Python", "Delta debugging", "uv"],
+    repoUrl: `${GITHUB_PROFILE}/samemachine`,
   },
   {
     id: "grounded-npc",
