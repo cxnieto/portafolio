@@ -25,7 +25,7 @@ function Navbar() {
   return (
     <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`} aria-label="Main">
       <a href="#inicio" className={styles.brand} onClick={() => setOpen(false)}>
-        <span className={styles.logo} aria-hidden="true">CN</span>
+        <img className={styles.logo} src="/favicon.svg" alt="" width="34" height="34" />
         Christian <span className={styles.accent}>Nieto</span>
       </a>
       <ul id="nav-links" className={`${styles.links} ${open ? styles.open : ""}`}>

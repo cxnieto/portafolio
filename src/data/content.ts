@@ -144,7 +144,7 @@ export interface Project {
 }
 
 /** The ones with a full card, in this order. The rest go in a short list. */
-export const featured = ["spanbook", "durable-agent", "bug-fixer", "study-tutor", "intent-router", "cited-rag", "bare-llm"];
+export const featured = ["spanbook", "durable-agent", "bug-fixer", "toolgate", "intent-router", "cited-rag", "bare-llm"];
 
 export const projects: Project[] = [
   {
@@ -440,7 +440,7 @@ export const projects: Project[] = [
     title: "bare-llm",
     kind: { es: "C++ · Inferencia de LLM", en: "C++ · LLM inference" },
     description: {
-      es: "Un modelo de lenguaje funcionando desde cero en unas 1.300 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
+      es: "Un modelo de lenguaje funcionando desde cero en unas 1,300 líneas de C++20, sin librerías: lee el archivo GGUF, separa el texto en tokens, ejecuta el transformer y escribe la respuesta.",
       en: "A language model running from scratch in about 1,300 lines of C++20, with no libraries: it reads the GGUF file, splits the text into tokens, runs the transformer and writes the answer.",
     },
     learned: {
@@ -551,14 +551,6 @@ export interface LearningItem {
 export const learning: LearningItem[] = [
   {
     status: "now",
-    title: { es: "IA para videojuegos (GAME 3400)", en: "AI for Video Games (GAME 3400)" },
-    detail: {
-      es: "Máquinas de estados, behavior trees, GOAP, HTN y cadenas de Markov: cómo deciden los agentes.",
-      en: "State machines, behavior trees, GOAP, HTN and Markov chains: how agents decide.",
-    },
-  },
-  {
-    status: "now",
     title: { es: "NEO 2.0: medirlo con voz real", en: "NEO 2.0: measuring it with a real voice" },
     detail: {
       es: "La beta ya está programada. Falta medir su latencia y sus respuestas con mis apuntes en mi PC.",
@@ -590,12 +582,12 @@ export const experience: ExperienceItem[] = [
     period: { es: "Mar 2023 – presente · Medio tiempo", en: "Mar 2023 – present · Part-time" },
     points: [
       {
-        es: "Desarrollo y mantenimiento de sistemas internos según especificaciones funcionales y técnicas.",
-        en: "Build and maintain internal systems against functional and technical specs.",
+        es: "Mantengo y mejoro sistemas en producción: busco la causa de los fallos y los corrijo sin romper lo demás.",
+        en: "Maintain and improve production systems: find the root cause of failures and fix them without breaking the rest.",
       },
       {
-        es: "Depuración, pruebas y QA junto a desarrolladores senior en un entorno de consultoría.",
-        en: "Debugging, testing and QA alongside senior developers in a consulting environment.",
+        es: "Pruebas funcionales y validación de versiones junto a desarrolladores senior en una consultora.",
+        en: "Functional testing and release validation alongside senior developers in a consulting firm.",
       },
     ],
   },
@@ -623,13 +615,13 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    role: { es: "B.S. Diseño y Desarrollo de Videojuegos", en: "B.S. Game Design & Development" },
+    role: { es: "B.S. Diseño y Desarrollo de Videojuegos", en: "B.S. Video Game Design & Development" },
     org: "Universidad Interamericana de Puerto Rico · Panamá",
     period: { es: "GPA 3.90 · Dean's List · Honors Program", en: "GPA 3.90 · Dean's List · Honors Program" },
     points: [
       {
-        es: "Estructuras de datos, POO en C++, bases de datos, programación web e IA para videojuegos.",
-        en: "Data structures, C++ OOP, databases, web programming and AI for games.",
+        es: "Estructuras de datos, POO en C++, bases de datos, programación web e IA para videojuegos (behavior trees, GOAP, HTN, cadenas de Markov).",
+        en: "Data structures, C++ OOP, databases, web programming and AI for video games (behavior trees, GOAP, HTN, Markov chains).",
       },
     ],
   },
@@ -654,6 +646,9 @@ export const stack: StackGroup[] = [
       { name: "RAG", ai: true },
       { name: "Embeddings", ai: true },
       { name: { es: "Evaluaciones (evals)", en: "Evals" }, ai: true },
+      { name: "PyTorch", ai: true },
+      { name: "LoRA", ai: true },
+      { name: "ONNX", ai: true },
       { name: "Prompt design", ai: true },
     ],
   },
@@ -665,7 +660,7 @@ export const stack: StackGroup[] = [
       { name: "Fastify" },
       { name: "FastAPI", ai: true },
       { name: "Socket.IO" },
-      { name: "PostgreSQL" },
+      { name: "PostgreSQL", ai: true },
       { name: "SQLite", ai: true },
       { name: "MySQL" },
       { name: "PHP" },
@@ -673,10 +668,10 @@ export const stack: StackGroup[] = [
   },
   {
     title: { es: "Front-end", en: "Front-end" },
-    items: [{ name: "React" }, { name: "Vite" }, { name: "Tailwind" }, { name: "HTML/CSS" }],
+    items: [{ name: "React", ai: true }, { name: "Vite" }, { name: "Tailwind" }, { name: "HTML/CSS" }],
   },
   {
     title: { es: "Fundamentos", en: "Foundations" },
-    items: [{ name: "C++" }, { name: "C#" }, { name: "Unity" }, { name: { es: "Estructuras de datos", en: "Data structures" } }, { name: "Git" }],
+    items: [{ name: "C++", ai: true }, { name: "C#" }, { name: "Unity" }, { name: { es: "Estructuras de datos", en: "Data structures" } }, { name: "Git" }, { name: "Docker", ai: true }, { name: "GitHub Actions", ai: true }],
   },
 ];

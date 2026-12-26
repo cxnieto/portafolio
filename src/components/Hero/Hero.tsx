@@ -60,7 +60,7 @@ function Terminal() {
         <span className={styles.dot} />
         <span className={styles.dot} />
         <span className={styles.termTitle}>{t("term.title")}</span>
-        <span className={styles.live}>LIVE</span>
+        <span className={styles.live}>DEMO</span>
       </div>
       <ol className={styles.termBody} aria-live="off">
         {script.slice(0, Math.min(shown, script.length)).map((line, i) => (
