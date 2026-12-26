@@ -31,16 +31,8 @@
 }
 
 .logo {
-  display: grid;
-  place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  color: var(--accent);
-  border: 1px solid rgba(100, 255, 218, 0.45);
-  background: var(--accent-soft);
 }
 
 .accent {

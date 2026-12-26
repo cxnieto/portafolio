@@ -1,24 +1,13 @@
-# Portafolio — Christian Xavier Nieto
+# Portfolio — Christian Xavier Nieto
 
-Portafolio de Applied AI Developer: https://christian-nieto.vercel.app
+Applied AI Developer portfolio: https://christian-nieto.vercel.app
 
-## Stack
+- React 19, TypeScript (`strict`) and Vite, with CSS Modules and no UI library
+- Spanish and English, chosen from the browser language
+- Interactive walkthrough of [NEO](https://github.com/cxnieto/neo), my local voice assistant
+- Vercel Analytics and Speed Insights
 
-- Vite + React 19 + TypeScript (`strict`)
-- CSS Modules, sin librerías de UI
-- i18n ES/EN propio (detecta el idioma del navegador)
-- Vercel Analytics + Speed Insights
-
-## Secciones
-
-- Hero con demo animada de una sesión de NEO
-- Caso de estudio interactivo de NEO (pipeline de 6 etapas)
-- Proyectos con "lo que aprendí"
-- Trayectoria + aprendizaje en público
-- Stack agrupado por uso
-- Contacto
-
-## Scripts
+## Run
 
 ```bash
 npm install
@@ -27,8 +16,9 @@ npm run build
 npm run lint
 ```
 
-## Editar contenido
+## Edit
 
-- Textos de interfaz: `src/i18n/i18n.tsx`
-- Proyectos, NEO, experiencia y stack: `src/data/content.ts`
-- Colores y tipografía: `src/index.css`
+- Interface text: `src/i18n/i18n.tsx`
+- Projects, NEO, experience and stack: `src/data/content.ts`
+- Colors and type: `src/index.css`
+- Logo and link preview: `public/favicon.svg`, `public/og.png`
