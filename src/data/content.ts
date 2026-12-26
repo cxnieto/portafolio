@@ -240,6 +240,21 @@ export const projects: Project[] = [
     demoUrl: "https://cxnieto.github.io/dreamcart/",
   },
   {
+    id: "telar",
+    title: "Telar",
+    kind: { es: "App de escritorio · Editor de código con IA", en: "Desktop app · Code editor with AI" },
+    description: {
+      es: "Un editor de código para Windows hecho desde cero, con depurador, Git, cuadernos de Python y un agente que muestra cada cambio antes de guardarlo. Se conecta a Ollama, a APIs de LLM y a herramientas MCP. Primera versión: las pruebas automáticas corrieron en Linux y la IA, contra un servidor simulado.",
+      en: "A code editor for Windows built from scratch, with a debugger, Git, Python notebooks and an agent that shows every change before saving it. It connects to Ollama, LLM APIs and MCP tools. First version: the automated tests ran on Linux, and the AI against a simulated server.",
+    },
+    learned: {
+      es: "Un protocolo común no garantiza el mismo comportamiento: gdb arranca el programa apenas recibe la orden de lanzarlo, así que los puntos de pausa tienen que ir antes.",
+      en: "A shared protocol doesn't guarantee the same behavior: gdb starts the program as soon as it gets the launch request, so breakpoints have to be sent before it.",
+    },
+    tags: ["Electron", "TypeScript", "React", "MCP", "LSP", "Ollama"],
+    repoUrl: `${GITHUB_PROFILE}/telar`,
+  },
+  {
     id: "code-atlas",
     title: "code-atlas",
     kind: { es: "Herramienta de desarrollo · Análisis de código", en: "Developer tool · Code analysis" },
