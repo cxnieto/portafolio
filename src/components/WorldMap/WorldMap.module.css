@@ -12,7 +12,7 @@
 .card { grid-area: card; }
 
 .intro h1 {
-  font-size: clamp(2.6rem, 3.65vw, 4rem);
+  font-size: clamp(2.6rem, 3.65vw, 3.4rem);
   line-height: 0.96;
 }
 
@@ -24,7 +24,7 @@
   position: relative;
   container-type: inline-size;
   width: 100%;
-  max-width: 1120px;
+  max-width: max(1000px, calc((100svh - 130px) * 1.28));
   margin-inline: auto;
 }
 
@@ -61,7 +61,7 @@
   border: 0;
   background: none;
   color: var(--mist);
-  font-size: clamp(11.5px, 1.35cqw, 14px);
+  font-size: max(11.5px, 1.35cqw);
   line-height: 1.2;
   white-space: nowrap;
   animation: unfold 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
@@ -69,13 +69,13 @@
 
 .node:hover, .near { color: var(--white); }
 
-.project { transform: translate(-50%, -12px); padding: 5px 6px; }
-.project i { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); border: 3px solid var(--hue); }
+.project { --dot: max(14px, 1.4cqw); transform: translate(-50%, calc(-5px - var(--dot) / 2)); padding: 5px 6px; }
+.project i { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--navy); border: 3px solid var(--hue); }
 .project span { margin-top: 3px; padding: 0 3px; background: var(--navy); }
 .project:hover i, .project.near i { background: var(--hue); }
 
-.game { transform: translate(-50%, -25px); }
-.game img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); }
+.game { transform: translate(-50%, -2.5cqw); }
+.game img { width: 5cqw; height: 5cqw; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); }
 .game span { margin-top: 2px; padding: 0 3px; background: var(--navy); }
 .game:hover img, .game.near img { border-color: var(--hue); }
 
@@ -90,7 +90,7 @@
   color: var(--white);
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(14px, 1.9cqw, 21px);
+  font-size: 1.9cqw;
 }
 
 .hub:hover, .hub.on { background: var(--hue); color: var(--navy); }
@@ -143,6 +143,10 @@
 
 @keyframes appear {
   from { opacity: 0; }
+}
+
+@media (max-height: 500px) {
+  .hero .intro h1 { max-width: none; font-size: 2.3rem; }
 }
 
 @media (max-width: 1239px) {

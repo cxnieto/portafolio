@@ -33,6 +33,8 @@
   list-style: none;
 }
 
+.rows summary:focus-visible { outline-offset: 0; border-radius: 4px; }
+.rows details[open] summary:focus-visible { margin-bottom: 0.7rem; }
 .rows summary::-webkit-details-marker { display: none; }
 
 .rows summary::after {

@@ -2,7 +2,8 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: min(56.25vw, 100svh);
+  min-height: min(56.25vw, calc(100svh - var(--nav-h)));
+  scroll-margin-top: -16px;
   background: #04060d;
   overflow: hidden;
 }
