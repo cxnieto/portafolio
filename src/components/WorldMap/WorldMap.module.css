@@ -24,7 +24,7 @@
   position: relative;
   container-type: inline-size;
   width: 100%;
-  max-width: max(1000px, calc((100svh - 130px) * 1.28));
+  max-width: max(1000px, calc((100svh - 130px) * 1.27));
   margin-inline: auto;
 }
 
@@ -38,14 +38,16 @@
   overflow: visible;
 }
 
-.map line {
+.map path {
+  fill: none;
   stroke: var(--line);
   stroke-width: 1.5;
   animation: appear 0.5s 0.55s backwards;
 }
 
 .map .road { stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; stroke: #56638a; }
-.map .bridge { stroke: #7583ad; }
+.map .bridge { stroke: #7583ad; stroke-dasharray: 4 5; opacity: 0.55; }
+.map .bridge.lit, .map .bridge.trail { stroke-dasharray: none; opacity: 1; }
 .map .lit { stroke: var(--hue); stroke-width: 2.5; }
 .map .trail { stroke: var(--mint); stroke-width: 3; }
 
@@ -61,7 +63,7 @@
   border: 0;
   background: none;
   color: var(--mist);
-  font-size: max(11.5px, 1.35cqw);
+  font-size: max(11.5px, 1.25cqw);
   line-height: 1.2;
   white-space: nowrap;
   animation: unfold 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
@@ -74,13 +76,13 @@
 .project span { margin-top: 3px; padding: 0 3px; background: var(--navy); }
 .project:hover i, .project.near i { background: var(--hue); }
 
-.game { transform: translate(-50%, -2.5cqw); }
-.game img { width: 5cqw; height: 5cqw; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); }
+.game { transform: translate(-50%, -2.35cqw); }
+.game img { width: 4.7cqw; height: 4.7cqw; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); }
 .game span { margin-top: 2px; padding: 0 3px; background: var(--navy); }
 .game:hover img, .game.near img { border-color: var(--hue); }
 
 .hub {
-  width: 11.2cqw;
+  width: 10cqw;
   aspect-ratio: 1;
   justify-content: center;
   transform: translate(-50%, -50%);

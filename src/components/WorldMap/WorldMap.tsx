@@ -3,7 +3,7 @@ import { useI18n } from "../../i18n/i18n";
 import { NEO_REPO, projects } from "../../data/content";
 import { gameRepo, games, gameThumb } from "../../data/games";
 import { bridges, families, familyOf } from "../../data/worldMap";
-import { buildLayout, edges, neighbors, route, type MapNode } from "./layout";
+import { along, bend, buildLayout, edges, neighbors, route, type MapNode } from "./layout";
 import { openProject } from "../Catalog/openProject";
 import { openGame } from "../Arcade/openGame";
 import styles from "./WorldMap.module.css";
@@ -11,7 +11,7 @@ import styles from "./WorldMap.module.css";
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The token rests on the rim of a hub, so it doesn't cover the name. */
 const rest = (n: MapNode, mode: "wide" | "narrow"): [number, number] => {
-  const rim = n.kind === "hub" ? (mode === "wide" ? 56 : 37) * Math.SQRT1_2 : 0;
+  const rim = n.kind === "hub" ? (mode === "wide" ? 54 : 37) * Math.SQRT1_2 : 0;
   return [n.x + rim, n.y - rim];
 };
 const firstSentence = (text: string) => text.match(/^.+?[.?!](?=\s|$)/)?.[0] ?? text;
@@ -63,7 +63,20 @@ function WorldMap() {
     setTrail(path);
     if (calm()) return place(id);
 
-    const points = path.map((p) => nodes.get(p)!);
+    const stops = path.map((p) => nodes.get(p)!);
+    const points = stops.slice(1).reduce(
+      (all, to, i) => {
+        const from = stops[i];
+        const kind = edges.find((e) => (e.a === from.id && e.b === to.id) || (e.b === from.id && e.a === to.id))!.kind;
+        const c = bend(from, to, kind, width, height);
+        for (let k = 1; k <= 12; k++) {
+          const [x, y] = along(from, c, to, k / 12);
+          all.push({ x, y });
+        }
+        return all;
+      },
+      [{ x: stops[0].x, y: stops[0].y }],
+    );
     const legs = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
     const total = legs.reduce((a, b) => a + b, 0);
     const time = Math.min(900, Math.max(320, total * 1.3));
@@ -141,12 +154,9 @@ function WorldMap() {
               const q = nodes.get(b)!;
               const lit = selected === a || selected === b;
               return (
-                <line
+                <path
                   key={`${a}-${b}`}
-                  x1={p.x}
-                  y1={p.y}
-                  x2={q.x}
-                  y2={q.y}
+                  d={`M${p.x} ${p.y}Q${bend(p, q, kind, width, height)} ${q.x} ${q.y}`}
                   data-family={q.family}
                   className={`${styles[kind]} ${lit ? styles.lit : ""} ${onTrail(a, b) ? styles.trail : ""}`}
                 />

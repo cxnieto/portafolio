@@ -21,23 +21,24 @@ interface Shape {
   width: number;
   height: number;
   hubs: Record<FamilyId, [number, number]>;
-  rings: [number, number];
+  /** Half width and half height of the inner and the outer ring. */
+  rings: [[number, number], [number, number]];
   labels: boolean;
 }
 
 const shapes: Record<"wide" | "narrow", Shape> = {
   wide: {
-    width: 1000,
-    height: 780,
-    hubs: { neo: [240, 185], lab: [730, 190], workshop: [250, 570], arcade: [745, 570] },
-    rings: [120, 175],
+    width: 1120,
+    height: 880,
+    hubs: { neo: [270, 190], lab: [840, 195], workshop: [275, 625], arcade: [840, 630] },
+    rings: [[135, 118], [222, 190]],
     labels: true,
   },
   narrow: {
     width: 390,
     height: 430,
     hubs: { neo: [96, 98], lab: [292, 100], workshop: [98, 322], arcade: [290, 322] },
-    rings: [58, 82],
+    rings: [[58, 58], [84, 84]],
     labels: false,
   },
 };
@@ -75,79 +76,48 @@ export function route(from: string, to: string): string[] {
   return path;
 }
 
-interface Body extends MapNode {
-  w: number;
-  h: number;
-  /** Distance from the node to the middle of its box, since labels hang below. */
-  drop: number;
-  ring: number;
+/** Links leave the hub straight. Links between families bend towards the middle of the map, so they travel together through the empty space. */
+export function bend(a: MapNode, b: MapNode, kind: MapEdge["kind"], width: number, height: number): [number, number] {
+  const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+  if (kind !== "bridge") return [mx, my];
+  const pull = a.family === b.family ? 0.25 : 0.7;
+  return [mx + (width / 2 - mx) * pull, my + (height / 2 - my) * pull];
 }
+
+export const along = (a: MapNode, [cx, cy]: [number, number], b: MapNode, k: number): [number, number] => [
+  (1 - k) ** 2 * a.x + 2 * k * (1 - k) * cx + k * k * b.x,
+  (1 - k) ** 2 * a.y + 2 * k * (1 - k) * cy + k * k * b.y,
+];
 
 export function buildLayout(mode: "wide" | "narrow") {
   const shape = shapes[mode];
   const title = new Map(projects.map((p) => [p.id, p.title]));
-  const bodies: Body[] = [];
+  const linked = new Set(bridges.flatMap((b) => [b.from, b.to]));
+  const nodes: MapNode[] = [];
 
   for (const f of families) {
     const [hx, hy] = shape.hubs[f.id];
-    const size = shape.labels ? 118 : 72;
-    bodies.push({ id: f.id, label: f.name.en, family: f.id, kind: "hub", x: hx, y: hy, w: size, h: size, drop: 0, ring: 0 });
+    nodes.push({ id: f.id, label: f.name.en, family: f.id, kind: "hub", x: hx, y: hy });
     const own = [
       ...f.projects.map((id) => ({ id, label: title.get(id) ?? id, kind: "project" as const })),
       ...(f.id === "arcade" ? games.map((g) => ({ id: g.id, label: g.title, kind: "game" as const })) : []),
     ];
-    own.forEach((n, i) => {
-      const angle = ((i + 0.5) / own.length) * Math.PI * 2 - Math.PI / 2;
-      const ring = shape.rings[own.length > 8 ? i % 2 : 0];
-      const icon = n.kind === "game" ? (shape.labels ? 50 : 30) : shape.labels ? 14 : 12;
-      bodies.push({
-        ...n,
-        family: f.id,
-        x: hx + Math.cos(angle) * ring,
-        y: hy + Math.sin(angle) * ring,
-        w: shape.labels ? Math.max(icon, n.label.length * 7.6) + 12 : icon + 6,
-        h: shape.labels ? icon + 28 : icon + 6,
-        drop: shape.labels ? 10 : 0,
-        ring,
-      });
+    // The places that look at the middle of the map go to the projects with links to other families.
+    const middle = Math.atan2(shape.height / 2 - hy, shape.width / 2 - hx);
+    const two = own.length > 9;
+    const inner = two ? Math.floor(own.length * 0.4) : own.length;
+    const places = own.map((_, i) => {
+      const outside = i >= inner;
+      const [n, of] = outside ? [i - inner, own.length - inner] : [i, inner];
+      const angle = middle + ((n + (two && outside ? 0.5 : 0)) / of) * Math.PI * 2;
+      const [rx, ry] = shape.rings[outside ? 1 : 0];
+      return { angle, x: hx + Math.cos(angle) * rx, y: hy + Math.sin(angle) * ry };
     });
+    const away = (angle: number) => Math.abs(Math.atan2(Math.sin(angle - middle), Math.cos(angle - middle)));
+    places.sort((p, q) => away(p.angle) - away(q.angle));
+    const ordered = [...own.filter((n) => linked.has(n.id)), ...own.filter((n) => !linked.has(n.id))];
+    ordered.forEach((n, i) => nodes.push({ ...n, family: f.id, x: places[i].x, y: places[i].y }));
   }
 
-  for (let step = 0; step < 500; step++) {
-    for (const n of bodies) {
-      if (n.kind === "hub") continue;
-      const [hx, hy] = shape.hubs[n.family];
-      const d = Math.hypot(n.x - hx, n.y - hy) || 1;
-      const pull = ((n.ring - d) / d) * 0.04;
-      n.x += (n.x - hx) * pull;
-      n.y += (n.y - hy) * pull;
-    }
-    for (let i = 0; i < bodies.length; i++) {
-      for (let j = i + 1; j < bodies.length; j++) {
-        const a = bodies[i];
-        const b = bodies[j];
-        const dx = b.x - a.x;
-        const dy = b.y + b.drop - (a.y + a.drop);
-        const ox = (a.w + b.w) / 2 - Math.abs(dx);
-        const oy = (a.h + b.h) / 2 - Math.abs(dy);
-        if (ox <= 0 || oy <= 0) continue;
-        const share = a.kind === "hub" || b.kind === "hub" ? 1 : 0.5;
-        const [mx, my] = ox < oy ? [Math.sign(dx || 1) * ox, 0] : [0, Math.sign(dy || 1) * oy];
-        if (a.kind !== "hub") {
-          a.x -= mx * share;
-          a.y -= my * share;
-        }
-        if (b.kind !== "hub") {
-          b.x += mx * share;
-          b.y += my * share;
-        }
-      }
-    }
-    for (const n of bodies) {
-      n.x = Math.min(shape.width - n.w / 2, Math.max(n.w / 2, n.x));
-      n.y = Math.min(shape.height - n.h / 2 - n.drop, Math.max(n.h / 2 - n.drop, n.y));
-    }
-  }
-
-  return { ...shape, nodes: new Map<string, MapNode>(bodies.map((b) => [b.id, b])) };
+  return { ...shape, nodes: new Map<string, MapNode>(nodes.map((n) => [n.id, n])) };
 }
