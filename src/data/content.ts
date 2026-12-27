@@ -391,8 +391,8 @@ export const projects: Project[] = [
     title: "Nodo",
     kind: { es: "App de escritorio · Launcher", en: "Desktop app · Launcher" },
     description: {
-      es: "El lugar para instalar, actualizar y abrir mis once juegos y mis programas. Comprueba cada descarga con su huella SHA-256, sigue desde donde quedó si se corta internet y trae un servidor MCP para que un agente lo maneje. Probado en Linux; falta en Windows.",
-      en: "The place to install, update and open my eleven games and my programs. It checks every download against its SHA-256, carries on where it stopped if the connection drops, and has an MCP server so an agent can drive it. Tested on Linux; not on Windows yet.",
+      es: "El lugar para instalar, actualizar y abrir mis once juegos y mis programas. Comprueba cada descarga con su huella SHA-256, sigue desde donde quedó si se corta internet y trae un servidor MCP para que un agente lo maneje. Las pruebas automáticas corren en Windows; todavía no lo ha usado nadie más.",
+      en: "The place to install, update and open my eleven games and my programs. It checks every download against its SHA-256, carries on where it stopped if the connection drops, and has an MCP server so an agent can drive it. The automated tests run on Windows; nobody else has used it yet.",
     },
     learned: {
       es: "Una actualización fallida no puede dejarte sin el juego: la versión nueva entra solo cuando está completa y comprobada.",
