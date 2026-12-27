@@ -35,7 +35,7 @@
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-.strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 0.6rem; }
+.strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.6rem; }
 .strip button { padding: 0; border: 3px solid transparent; border-radius: 9px; overflow: hidden; background: none; opacity: 0.72; }
 .strip button:hover { opacity: 1; border-color: var(--mist); }
 .strip button[aria-pressed="true"] { opacity: 1; border-color: var(--mint); }

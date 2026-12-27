@@ -7,6 +7,8 @@ export interface Game {
   line: L;
   origin: L;
   shots: number;
+  /** Set when it runs in the browser and has no repo of its own. */
+  play?: string;
 }
 
 const game = (title: string, shots: number, line: L, origin: L): Game => ({ id: title.toLowerCase(), title, shots, line, origin });
@@ -45,6 +47,9 @@ export const games: Game[] = [
   game("Boomasaur", 2,
     { es: "Crías quince especies de dinosaurios y luego apuntas tú el meteorito.", en: "You raise fifteen species of dinosaurs and then aim the meteor yourself." },
     { es: "Sigue la idea de Mallow Mogul, mi idle clicker anterior.", en: "It carries on from Mallow Mogul, my earlier idle clicker." }),
+  { id: "ya-casi-llego", title: "¡Ya casi llego!", shots: 3, play: "/ya-casi-llego/index.html",
+    line: { es: "Un juego de mesa panameño para el navegador: todos van tarde y gana quien llegue primero a las esclusas. Contra máquinas o en línea con una sala.", en: "A Panamanian board game for the browser: everybody is late, and the first one to the locks of the canal wins. Against machines or online with a room code." },
+    origin: { es: "Viene de ¡Voy Tarde!, un juego de mesa impreso que hice con Josef Tercero-Davis.", en: "It comes from ¡Voy Tarde!, a printed board game I made with Josef Tercero-Davis." } },
 ];
 
 export const gameRepo = (g: Game) => `${GITHUB_PROFILE}/${g.title}`;

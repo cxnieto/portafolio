@@ -42,8 +42,8 @@ export const families: Family[] = [
     id: "arcade",
     name: { es: "Arcade", en: "Arcade" },
     blurb: {
-      es: "Once juegos terminados en Unity para Windows, cada uno con su propio mundo.",
-      en: "Eleven finished Unity games for Windows, each with a world of its own.",
+      es: "Once juegos terminados en Unity para Windows y uno que se juega aquí mismo, en el navegador.",
+      en: "Eleven finished Unity games for Windows, and one you play right here in the browser.",
     },
     projects: ["nodo", "grounded-npc", "mallow-mogul"],
   },

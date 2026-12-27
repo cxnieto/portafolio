@@ -58,9 +58,10 @@ const ui = {
   "proof.see": { es: "Ver", en: "See" },
   "projects.title": { es: "Todo lo que he construido", en: "Everything I've built" },
   "projects.lead": { es: "Abre cualquiera para ver qué hace, qué aprendí y su código.", en: "Open any of them to see what it does, what I learned and its code." },
-  "projects.gamesLead": { es: "Tres proyectos aparte. Los once juegos terminados están justo debajo.", en: "Three side projects. The eleven finished games are right below." },
+  "projects.gamesLead": { es: "Tres proyectos aparte. Los doce juegos terminados están justo debajo.", en: "Three side projects. The twelve finished games are right below." },
   "arcade.label": { es: "Juegos", en: "Games" },
   "arcade.shot": { es: "captura", en: "screenshot" },
+  "arcade.play": { es: "Jugar ahora", en: "Play now" },
   "arcade.get": { es: "Descargar para Windows", en: "Download for Windows" },
   "arcade.more": { es: "Otra captura", en: "Another shot" },
   "arcade.pick": { es: "Elige un juego", en: "Pick a game" },
@@ -72,7 +73,7 @@ const ui = {
   "map.hint": { es: "Elige un nodo o viaja con las flechas. Las líneas que unen proyectos son reales: uno usa, corre o revisa al otro.", en: "Pick a node or travel with the arrow keys. The lines between projects are real: one uses, runs or reviews the other." },
   "neo.beta.lead": { es: "Entiende tus PDF, tus clases y cuándo pedir permiso. Está programado y en pruebas en mi PC.", en: "It understands your PDFs, your classes and when to ask for permission. It is built, and in testing on my PC." },
   "neo.beta.what": { es: "Qué agrega la beta", en: "What the beta adds" },
-  "hero.pitch": { es: "Hago asistentes de voz, agentes y LLM que corren en tu propia PC. Y once juegos.", en: "I make voice assistants, agents and LLMs that run on your own PC. And eleven games." },
+  "hero.pitch": { es: "Hago asistentes de voz, agentes y LLM que corren en tu propia PC. Y doce juegos.", en: "I make voice assistants, agents and LLMs that run on your own PC. And twelve games." },
   "hero.role": { es: "Applied AI Developer", en: "Applied AI Developer" },
 } satisfies Record<string, L>;
 

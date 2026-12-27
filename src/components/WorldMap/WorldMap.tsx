@@ -264,8 +264,8 @@ function Card({ id, travel, chips }: { id: string; travel: (id: string) => void;
           </a>
         )}
         {(project?.repoUrl || game || id === "neo") && (
-          <a className="btn btnGhost" href={project?.repoUrl ?? (game ? gameRepo(game) : NEO_REPO)} target="_blank" rel="noopener noreferrer">
-            {t("projects.code")}
+          <a className="btn btnGhost" href={project?.repoUrl ?? (game ? game.play ?? gameRepo(game) : NEO_REPO)} target="_blank" rel="noopener noreferrer">
+            {t(game?.play ? "arcade.play" : "projects.code")}
           </a>
         )}
         {project && !project.repoUrl && <span className={styles.private}>{t("projects.private")}</span>}
