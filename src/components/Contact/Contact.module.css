@@ -1,47 +1,14 @@
-.box {
-  position: relative;
-  text-align: center;
-  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1.2rem, 4vw, 3rem);
-  border: 1px solid rgba(100, 255, 218, 0.3);
-  border-radius: calc(var(--radius) + 8px);
-  background:
-    radial-gradient(30rem 16rem at 50% 0%, rgba(100, 255, 218, 0.12), transparent 70%),
-    radial-gradient(24rem 14rem at 100% 100%, rgba(139, 123, 255, 0.12), transparent 70%),
-    var(--bg-card);
-  overflow: hidden;
-}
+.contact { color-scheme: light; background: var(--white); color: #414b66; padding-bottom: 2rem; }
+.contact h2 { max-width: 13ch; color: var(--navy); font-size: clamp(2.9rem, 8vw, 7.2rem); line-height: 0.93; }
+.contact :focus-visible { outline-color: var(--navy); }
 
-.box :global(.kicker) {
-  justify-content: center;
-}
+.reach { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; margin-top: 3rem; }
+.reach > p { max-width: 42ch; font-size: 1.15rem; }
+.reach a { display: inline-block; padding: 0.35rem 0; color: var(--navy); font-size: 1.25rem; font-weight: 600; text-underline-offset: 4px; }
+.reach a:hover { text-decoration-thickness: 3px; }
 
-.title {
-  font-size: clamp(1.9rem, 5vw, 3rem);
-  letter-spacing: -0.03em;
-}
+.sign { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; margin-top: clamp(3.5rem, 7vw, 6rem); font-size: 0.95rem; }
 
-.text {
-  color: var(--text-dim);
-  max-width: 34rem;
-  margin: 1rem auto 2rem;
-  font-size: 1.05rem;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.actions a:first-child {
-  overflow-wrap: anywhere;
-}
-
-.footer {
-  border-top: 1px solid var(--border);
-  padding: 1.5rem 1rem;
-  text-align: center;
-  color: var(--text-dim);
-  font-size: 0.85rem;
+@media (max-width: 700px) {
+  .reach { grid-template-columns: minmax(0, 1fr); }
 }
