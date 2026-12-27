@@ -58,7 +58,7 @@ const ui = {
   "proof.see": { es: "Ver", en: "See" },
   "projects.title": { es: "Todo lo que he construido", en: "Everything I've built" },
   "projects.lead": { es: "Abre cualquiera para ver qué hace, qué aprendí y su código.", en: "Open any of them to see what it does, what I learned and its code." },
-  "projects.gamesLead": { es: "Dos proyectos aparte. Los once juegos terminados están justo debajo.", en: "Two side projects. The eleven finished games are right below." },
+  "projects.gamesLead": { es: "Tres proyectos aparte. Los once juegos terminados están justo debajo.", en: "Three side projects. The eleven finished games are right below." },
   "arcade.label": { es: "Juegos", en: "Games" },
   "arcade.shot": { es: "captura", en: "screenshot" },
   "arcade.get": { es: "Descargar para Windows", en: "Download for Windows" },

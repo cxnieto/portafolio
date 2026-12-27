@@ -387,6 +387,81 @@ export const projects: Project[] = [
     demoUrl: "https://cxnieto.github.io/dreamcart/",
   },
   {
+    id: "nodo",
+    title: "Nodo",
+    kind: { es: "App de escritorio · Launcher", en: "Desktop app · Launcher" },
+    description: {
+      es: "El lugar para instalar, actualizar y abrir mis once juegos y mis programas. Comprueba cada descarga con su huella SHA-256, sigue desde donde quedó si se corta internet y trae un servidor MCP para que un agente lo maneje. Probado en Linux; falta en Windows.",
+      en: "The place to install, update and open my eleven games and my programs. It checks every download against its SHA-256, carries on where it stopped if the connection drops, and has an MCP server so an agent can drive it. Tested on Linux; not on Windows yet.",
+    },
+    learned: {
+      es: "Una actualización fallida no puede dejarte sin el juego: la versión nueva entra solo cuando está completa y comprobada.",
+      en: "A failed update must not leave you without the game: the new version only goes in once it is complete and checked.",
+    },
+    tags: ["Electron", "TypeScript", "React", "MCP"],
+    repoUrl: `${GITHUB_PROFILE}/nodo`,
+  },
+  {
+    id: "lienzo",
+    title: "Lienzo",
+    kind: { es: "App web · Editor de imágenes", en: "Web app · Image editor" },
+    description: {
+      es: "Un editor de fotos por capas que corre en el navegador: máscaras, 16 modos de mezcla, archivos PSD, quitar el fondo con una red neuronal en el equipo y órdenes escritas en español o inglés. Las fotos no salen del dispositivo.",
+      en: "A layered photo editor that runs in the browser: masks, 16 blend modes, PSD files, background removal with a neural network on the device, and written orders in Spanish or English. Photos never leave the device.",
+    },
+    learned: {
+      es: "Entender órdenes no siempre pide un LLM: unas reglas entendieron 45 de 50 frases que no habían visto. Las escribió una IA, no usuarios.",
+      en: "Understanding orders does not always need an LLM: a set of rules understood 45 of 50 phrases it had not seen. An AI wrote them, not users.",
+    },
+    tags: ["TypeScript", "Canvas", "ONNX", "PWA"],
+    repoUrl: `${GITHUB_PROFILE}/lienzo`,
+  },
+  {
+    id: "surco",
+    title: "Surco",
+    kind: { es: "App web · Música sin anuncios", en: "Web app · Music without ads" },
+    description: {
+      es: "Un reproductor que escucha tus canciones y dibuja un mapa donde las que suenan parecido quedan cerca: trazas una línea y sale una lista. También trae música libre, radio y podcasts, sin anuncios.",
+      en: "A player that listens to your songs and draws a map where the ones that sound alike end up close: draw a line and it becomes a playlist. It also has free music, radio and podcasts, without ads.",
+    },
+    learned: {
+      es: "Un detector de tempo suele acertar el doble o la mitad: 38 de 48 exactos, y 47 si eso cuenta. Se midió con canciones generadas, no con música real.",
+      en: "A tempo detector often finds double or half: 38 of 48 exact, and 47 if that counts. It was measured on generated songs, not on real music.",
+    },
+    tags: ["TypeScript", "Web Audio", "DSP", "PWA"],
+    repoUrl: `${GITHUB_PROFILE}/surco`,
+  },
+  {
+    id: "criba",
+    title: "Criba",
+    kind: { es: "App local · Limpieza de nubes", en: "Local app · Cloud cleanup" },
+    description: {
+      es: "Encuentra copias, carpetas repetidas, fotos parecidas y basura entre tu PC, OneDrive, Google Drive y las cuentas de tu familia. Tú marcas y todo va a la papelera. Todavía no se ha probado con cuentas reales.",
+      en: "Finds copies, repeated folders, similar photos and junk across your PC, OneDrive, Google Drive and the accounts of your family. You mark, and everything goes to the trash. Not tried on real accounts yet.",
+    },
+    learned: {
+      es: "Para borrar no basta con lo que se vio al revisar: justo antes de mover, vuelve a leer el archivo y comprueba que queda otra copia.",
+      en: "To delete, what was seen during the scan is not enough: right before moving, it reads the file again and checks that another copy stays.",
+    },
+    tags: ["Python", "rclone", "SQLite", "Perceptual hash"],
+    repoUrl: `${GITHUB_PROFILE}/criba`,
+  },
+  {
+    id: "ganga",
+    title: "Ganga",
+    kind: { es: "Extensión de Chrome · Precios", en: "Chrome extension · Prices" },
+    description: {
+      es: "Dice si los descuentos de tu lista de Amazon son de verdad, con el precio que cada producto tuvo antes, y calcula cuánto cuesta puesto en Panamá. Se probó con páginas inventadas, no con el sitio real.",
+      en: "Tells you if the discounts on your Amazon list are real, using what each product cost before, and works out its price delivered to Panama. Tested on made-up pages, not on the live site.",
+    },
+    learned: {
+      es: "Reconocer el mismo producto en otra tienda es lo difícil. Prefiere callar: en 25 títulos nuevos acertó 21, dejó pasar 3 y confundió 1. Los títulos los escribió una IA.",
+      en: "Recognizing the same product in another store is the hard part. It would rather stay quiet: on 25 new titles it got 21 right, missed 3 and mixed up 1. An AI wrote the titles.",
+    },
+    tags: ["JavaScript", "Chrome Extension", "RSS"],
+    repoUrl: `${GITHUB_PROFILE}/ganga`,
+  },
+  {
     id: "telar",
     title: "Telar",
     kind: { es: "App de escritorio · Editor de código con IA", en: "Desktop app · Code editor with AI" },
