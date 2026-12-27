@@ -1,133 +1,139 @@
 import { useEffect, useState } from "react";
-import { useI18n } from "../../i18n/i18n";
+import { useI18n, type L } from "../../i18n/i18n";
 import { NEO_BETA, NEO_REPO, neoBeta, neoDecisions, neoStages } from "../../data/content";
+import Dots from "../Evidence/Dots";
 import styles from "./NeoCase.module.css";
 
-const icons: Record<string, string> = {
-  listen: "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-7 9a7 7 0 0 0 14 0M12 19v2",
-  wake: "M4 12h2l2-5 3 10 3-14 3 9h3",
-  transcribe: "M4 6h16M4 12h10M4 18h13",
-  decide: "M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6",
-  act: "M14 4l6 6-9 9H5v-6l9-9ZM12 6l6 6",
-  speak: "M4 9v6h4l5 4V5L8 9H4Zm13 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12",
-};
-
-const STEP_MS = 4200;
+/** What each stage does with a sample phrase. A phrase with fewer steps is dropped there. */
+const phrases: { say: L; steps: L[] }[] = [
+  {
+    say: { es: "Neo, sube el volumen al 40", en: "Neo, set the volume to 40" },
+    steps: [
+      { es: "Hay voz", en: "There is speech" },
+      { es: "Dice «Neo»", en: "It says “Neo”" },
+      { es: "Voz a texto, en tu PC", en: "Speech to text, on your PC" },
+      { es: "Regla directa, sin LLM", en: "Direct rule, no LLM" },
+      { es: "Volumen a 40", en: "Volume to 40" },
+      { es: "«Listo, volumen al 40»", en: "“Done, volume at 40”" },
+    ],
+  },
+  {
+    say: { es: "Neo, ¿qué ves en mi pantalla?", en: "Neo, what's on my screen?" },
+    steps: [
+      { es: "Hay voz", en: "There is speech" },
+      { es: "Dice «Neo»", en: "It says “Neo”" },
+      { es: "Voz a texto, en tu PC", en: "Speech to text, on your PC" },
+      { es: "Ninguna regla sirve: razona el LLM local", en: "No rule fits: the local LLM reasons" },
+      { es: "Un modelo de visión mira la pantalla", en: "A vision model looks at the screen" },
+      { es: "«Veo VS Code con un error de tipos»", en: "“I see VS Code with a type error”" },
+    ],
+  },
+  {
+    say: { es: "¿Viste el partido de anoche?", en: "Did you watch the game last night?" },
+    steps: [
+      { es: "Hay voz", en: "There is speech" },
+      { es: "No le hablan a NEO: se descarta", en: "Nobody is talking to NEO: discarded" },
+    ],
+  },
+];
 
 function NeoCase() {
   const { t, pick } = useI18n();
-  const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [phrase, setPhrase] = useState(0);
+  const [reached, setReached] = useState(phrases[0].steps.length - 1);
+  const [open, setOpen] = useState(3);
+  const { steps } = phrases[phrase];
+  const stage = neoStages[open];
 
   useEffect(() => {
-    if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => setActive((i) => (i + 1) % neoStages.length), STEP_MS);
+    if (reached >= steps.length - 1) return;
+    const id = window.setTimeout(() => setReached((n) => n + 1), 420);
     return () => window.clearTimeout(id);
-  }, [active, playing]);
+  }, [reached, steps]);
 
-  const stage = neoStages[active];
-  const select = (i: number) => {
-    setActive(i);
-    setPlaying(false);
+  const say = (i: number) => {
+    setPhrase(i);
+    setReached(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? phrases[i].steps.length - 1 : 0);
+    setOpen(phrases[i].steps.length < 6 ? 1 : 3);
   };
 
   return (
-    <section id="neo" className={`section ${styles.wrap}`}>
-      <div className="reveal">
-        <p className="kicker">{t("neo.kicker")}</p>
-        <h2 className="h2">{t("neo.title")}</h2>
-        <p className="lead">{t("neo.lead")}</p>
+    <section id="neo" className="section" data-family="neo">
+      <h2 className="title">{t("neo.title")}</h2>
+      <p className="lead">{t("neo.lead")}</p>
+
+      <div className={styles.phrases} role="group" aria-label={t("neo.say")}>
+        {phrases.map((p, i) => (
+          <button key={p.say.en} type="button" aria-pressed={i === phrase} onClick={() => say(i)}>
+            {pick(p.say)}
+          </button>
+        ))}
       </div>
 
-      <div className={`${styles.panel} reveal`}>
-        <div className={styles.pipeline} role="tablist" aria-label="NEO pipeline">
-          <div className={styles.track} aria-hidden="true">
-            <div
-              className={styles.progress}
-              style={{ width: `${(active / (neoStages.length - 1)) * 100}%` }}
-            />
-          </div>
-          {neoStages.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              id={`tab-${s.id}`}
-              aria-selected={i === active}
-              aria-controls="neo-stage"
-              className={`${styles.node} ${i === active ? styles.nodeActive : ""} ${i < active ? styles.nodeDone : ""}`}
-              onClick={() => select(i)}
-            >
-              <span className={styles.nodeIcon}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={icons[s.id]} />
-                </svg>
-              </span>
-              <span className={styles.nodeNum}>{String(i + 1).padStart(2, "0")}</span>
-              <span className={styles.nodeName}>{pick(s.name)}</span>
-            </button>
-          ))}
-        </div>
-
-        <div id="neo-stage" role="tabpanel" aria-labelledby={`tab-${stage.id}`} className={styles.detail} key={stage.id}>
-          <div className={styles.detailHead}>
-            <span className={styles.stepLabel}>
-              {t("neo.step")} {active + 1}/{neoStages.length}
-            </span>
-            <h3>{pick(stage.name)}</h3>
-            <button type="button" className={styles.play} onClick={() => setPlaying((p) => !p)}>
-              {playing ? `❚❚ ${t("neo.pause")}` : `▶ ${t("neo.play")}`}
-            </button>
-          </div>
-          <div className={styles.cols}>
-            <div>
-              <h4>{t("neo.what")}</h4>
-              <p>{pick(stage.what)}</p>
-            </div>
-            <div>
-              <h4>{t("neo.how")}</h4>
-              <ul className={styles.chips}>
-                {stage.how.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            </div>
-            <div className={styles.lesson}>
-              <h4>{t("neo.lesson")}</h4>
-              <p>{pick(stage.lesson)}</p>
-            </div>
-          </div>
-          {playing && <div className={styles.timer} style={{ animationDuration: `${STEP_MS}ms` }} />}
-        </div>
-      </div>
-
-      <div className={`${styles.decisions} reveal`}>
-        <h3>{t("neo.decisions")}</h3>
-        <ul>
-          {neoDecisions.map((d, i) => (
-            <li key={i}>
-              <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              {pick(d)}
+      <ol className={styles.route}>
+        {neoStages.map((s, i) => {
+          const passed = i <= reached && i < steps.length;
+          const dropped = steps.length < 6 && i === steps.length - 1 && passed;
+          return (
+            <li key={s.id} className={`${passed ? styles.passed : ""} ${dropped ? styles.dropped : ""}`}>
+              <button type="button" aria-pressed={i === open} onClick={() => setOpen(i)}>
+                {pick(s.name)}
+              </button>
+              <p>{passed ? pick(steps[i]) : ""}</p>
             </li>
-          ))}
-        </ul>
-        <a href={NEO_REPO} className="btn btnGhost" target="_blank" rel="noopener noreferrer">
-          {t("neo.repo")} <span aria-hidden="true">↗</span>
-        </a>
+          );
+        })}
+      </ol>
+      <p className={styles.sample}>{t("term.note")}</p>
+
+      <div className={styles.stage} aria-live="polite">
+        <h3>{pick(stage.name)}</h3>
+        <div>
+          <p>{pick(stage.what)}</p>
+          <p className={styles.how}>{stage.how.join(", ")}</p>
+        </div>
+        <p>
+          <strong>{t("projects.learned")}:</strong> {pick(stage.lesson)}
+        </p>
       </div>
 
-      <div className={`${styles.decisions} ${styles.beta} reveal`}>
-        <p className={styles.betaTag}>{t("neo.beta.tag")}</p>
-        <h3>{t("neo.beta.title")}</h3>
-        <ul>
-          {neoBeta.map((b) => (
-            <li key={b.en}>{pick(b)}</li>
-          ))}
-        </ul>
-        <p className={styles.measured}>{t("neo.beta.measured")}</p>
-        <a href={NEO_BETA} className="btn btnGhost" target="_blank" rel="noopener noreferrer">
-          {t("neo.beta.link")} <span aria-hidden="true">↗</span>
-        </a>
+      <div className={styles.next}>
+        <div>
+          <h3>{t("neo.beta.title")}</h3>
+          <p className={styles.betaLead}>{t("neo.beta.lead")}</p>
+          <details>
+            <summary>{t("neo.beta.what")}</summary>
+            <ul>
+              {neoBeta.map((b) => (
+                <li key={b.en}>{pick(b)}</li>
+              ))}
+            </ul>
+          </details>
+          <details>
+            <summary>{t("neo.decisions")}</summary>
+            <ul>
+              {neoDecisions.map((d) => (
+                <li key={d.en}>{pick(d)}</li>
+              ))}
+            </ul>
+          </details>
+          <div className={styles.actions}>
+            <a href={NEO_REPO} className="btn" target="_blank" rel="noopener noreferrer">
+              {t("neo.repo")}
+            </a>
+            <a href={NEO_BETA} className="btn btnGhost" target="_blank" rel="noopener noreferrer">
+              {t("neo.beta.link")}
+            </a>
+          </div>
+        </div>
+        <div className={styles.measure}>
+          <h3>{t("neo.measure.title")}</h3>
+          <p className={styles.label}>{t("neo.measure.before")}</p>
+          <Dots columns={32} parts={[[71, "good"], [5, "bad"], [116, "rest"]]} label={t("neo.measure.before")} />
+          <p className={styles.label}>{t("neo.measure.after")}</p>
+          <Dots columns={32} parts={[[110, "good"], [3, "bad"], [79, "rest"]]} label={t("neo.measure.after")} />
+          <p className={styles.small}>{t("neo.measure.note")}</p>
+        </div>
       </div>
     </section>
   );

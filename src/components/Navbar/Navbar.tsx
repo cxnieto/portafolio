@@ -4,9 +4,10 @@ import styles from "./Navbar.module.css";
 
 const links: { href: string; key: UiKey }[] = [
   { href: "#neo", key: "nav.neo" },
+  { href: "#pruebas", key: "nav.proof" },
   { href: "#proyectos", key: "nav.projects" },
+  { href: "#juegos", key: "nav.games" },
   { href: "#trayectoria", key: "nav.experience" },
-  { href: "#stack", key: "nav.stack" },
   { href: "#contacto", key: "nav.contact" },
 ];
 
@@ -23,10 +24,10 @@ function Navbar() {
   }, []);
 
   return (
-    <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`} aria-label="Main">
+    <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`} aria-label={t("nav.menu")}>
       <a href="#inicio" className={styles.brand} onClick={() => setOpen(false)}>
         <img className={styles.logo} src="/favicon.svg" alt="" width="34" height="34" />
-        Christian <span className={styles.accent}>Nieto</span>
+        Christian Nieto
       </a>
       <ul id="nav-links" className={`${styles.links} ${open ? styles.open : ""}`}>
         {links.map((link) => (
@@ -43,7 +44,6 @@ function Navbar() {
             <button
               key={l}
               type="button"
-              className={lang === l ? styles.langActive : styles.langBtn}
               aria-pressed={lang === l}
               onClick={() => setLang(l)}
             >

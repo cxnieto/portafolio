@@ -144,9 +144,6 @@ export interface Project {
   demoUrl?: string;
 }
 
-/** The ones with a full card, in this order. The rest go in a short list. */
-export const featured = ["spanbook", "durable-agent", "bug-fixer", "toolgate", "intent-router", "cited-rag", "bare-llm", "will-it-break", "neveroffline"];
-
 export const projects: Project[] = [
   {
     id: "spanbook",
@@ -676,21 +673,6 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/mini-twitter-php`,
   },
   {
-    id: "wickwarden",
-    title: "Wickwarden",
-    kind: { es: "Juego · Unity", en: "Game · Unity" },
-    description: {
-      es: "Shooter de hordas en primera persona: de día compras y pones trampas, de noche defiendes la vela del pueblo de enemigos que trepan muros.",
-      en: "First-person horde shooter: shop and set traps by day, then defend the village candle at night from enemies that climb walls.",
-    },
-    learned: {
-      es: "Las reglas viven aparte del motor, con sus propias pruebas, y un mapa de rutas compartido guía a la horda.",
-      en: "The rules live apart from the engine, with their own tests, and a shared route map guides the horde.",
-    },
-    tags: ["Unity 6", "C#", "URP", "HLSL"],
-    repoUrl: `${GITHUB_PROFILE}/Wickwarden`,
-  },
-  {
     id: "mallow-mogul",
     title: "Mallow Mogul",
     kind: { es: "Juego · Unity", en: "Game · Unity" },
@@ -703,21 +685,6 @@ export const projects: Project[] = [
       en: "It started as a smaller project, Malva Clicker, and grew in parts: economy, offline earnings and autosave.",
     },
     tags: ["Unity 6", "C#", "URP"],
-  },
-  {
-    id: "seedsort",
-    title: "Seedsort",
-    kind: { es: "Estructuras de datos · Unity", en: "Data structures · Unity" },
-    description: {
-      es: "Juego de puzles sobre árboles binarios de búsqueda: guías cada semilla por las raíces, buscas valores, hallas sucesores y podas nodos.",
-      en: "Puzzle game about binary search trees: guide each seed down the roots, search for values, find successors and prune nodes.",
-    },
-    learned: {
-      es: "Convertir insertar, buscar y borrar en decisiones del jugador, con la lógica del árbol probada aparte de Unity.",
-      en: "Turning insert, search and delete into player decisions, with the tree logic tested outside Unity.",
-    },
-    tags: ["C#", "BST", "Unity"],
-    repoUrl: `${GITHUB_PROFILE}/Seedsort`,
   },
 ];
 
@@ -771,7 +738,7 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    role: { es: "Lead Programmer · \"No Time To Do\"", en: "Lead Programmer · \"No Time To Do\"" },
+    role: { es: "Lead Programmer, \"No Time To Do\"", en: "Lead Programmer, \"No Time To Do\"" },
     org: "Latin American Game Jam",
     period: { es: "9 días · equipo de 3 · 100+ participantes", en: "9 days · team of 3 · 100+ participants" },
     points: [

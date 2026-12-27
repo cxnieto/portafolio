@@ -1,0 +1,153 @@
+.hero {
+  display: grid;
+  grid-template-columns: clamp(300px, 26vw, 25rem) minmax(0, 1fr);
+  grid-template-areas: "intro world" "card world";
+  grid-template-rows: auto 1fr;
+  gap: 1.6rem 2rem;
+  padding: 1.2rem var(--edge) 3rem;
+}
+
+.intro { grid-area: intro; }
+.world { grid-area: world; min-width: 0; align-self: start; }
+.card { grid-area: card; }
+
+.intro h1 {
+  font-size: clamp(2.6rem, 3.65vw, 4rem);
+  line-height: 0.96;
+}
+
+.who { margin-top: 1.3rem; }
+.who strong { color: var(--white); font-weight: 600; }
+.open { margin-top: 0.7rem; color: var(--mint); font-weight: 600; }
+
+.map {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.narrow { max-width: 560px; }
+
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.map line {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  animation: appear 0.5s 0.55s backwards;
+}
+
+.map .road { stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; stroke: #56638a; }
+.map .bridge { stroke: #7583ad; }
+.map .lit { stroke: var(--hue); stroke-width: 2.5; }
+.map .trail { stroke: var(--mint); stroke-width: 3; }
+
+.over { pointer-events: none; }
+.over circle { fill: var(--mint); stroke: var(--navy); stroke-width: 3; }
+
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font-size: clamp(11.5px, 1.35cqw, 14px);
+  line-height: 1.2;
+  white-space: nowrap;
+  animation: unfold 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+
+.node:hover, .near { color: var(--white); }
+
+.project { transform: translate(-50%, -12px); padding: 5px 6px; }
+.project i { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); border: 3px solid var(--hue); }
+.project span { margin-top: 3px; padding: 0 3px; background: var(--navy); }
+.project:hover i, .project.near i { background: var(--hue); }
+
+.game { transform: translate(-50%, -25px); }
+.game img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); }
+.game span { margin-top: 2px; padding: 0 3px; background: var(--navy); }
+.game:hover img, .game.near img { border-color: var(--hue); }
+
+.hub {
+  width: 11.2cqw;
+  aspect-ratio: 1;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border: 4px solid var(--hue);
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(14px, 1.9cqw, 21px);
+}
+
+.hub:hover, .hub.on { background: var(--hue); color: var(--navy); }
+
+.project.on, .game.on { z-index: 2; color: var(--navy); }
+.project.on span, .game.on span { background: var(--mint); font-weight: 600; }
+.game.on img { border-color: var(--mint); }
+
+.narrow .hub { width: 19cqw; font-size: 3.7cqw; }
+.narrow .project { transform: translate(-50%, -50%); padding: 0; }
+.narrow .project i { width: 11px; height: 11px; }
+.narrow .game { transform: translate(-50%, -50%); }
+.narrow .game img { width: 30px; height: 30px; border-width: 2px; }
+
+.hint { margin-top: 0.4rem; text-align: center; font-size: 0.92rem; color: var(--gray); }
+
+.card { border-top: 3px solid var(--hue); padding-top: 1.1rem; }
+.card h2 { font-size: 1.9rem; }
+.card p { margin-top: 0.6rem; }
+
+.links { margin-top: 0.8rem; display: grid; gap: 0.15rem; }
+.links li::first-letter { text-transform: uppercase; }
+.links button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.links button:hover { color: var(--mint); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.2rem; }
+.private { padding: 0 0.4rem; color: var(--gray); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+.chips button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: none;
+}
+.chips button[aria-pressed="true"] { background: var(--hue); border-color: var(--hue); color: var(--navy); font-weight: 600; }
+
+@keyframes unfold {
+  from { translate: var(--from-x) var(--from-y); opacity: 0; }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@media (max-width: 1239px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "world" "card"; }
+  .intro h1 { max-width: 13ch; font-size: clamp(2.6rem, 9vw, 4.8rem); }
+  .who { max-width: 54ch; }
+  .card { max-width: 60ch; }
+}

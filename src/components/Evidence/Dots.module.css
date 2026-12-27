@@ -1,0 +1,4 @@
+.dots { display: block; width: 100%; height: auto; }
+.good { fill: var(--good); }
+.bad { fill: var(--bad); }
+.rest { fill: var(--rest); }

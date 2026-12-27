@@ -6,29 +6,31 @@ function Contact() {
   const { t } = useI18n();
 
   return (
-    <>
-      <section id="contacto" className="section">
-        <div className={`${styles.box} reveal`}>
-          <p className="kicker">{t("contact.kicker")}</p>
-          <h2 className={styles.title}>{t("contact.title")}</h2>
-          <p className={styles.text}>{t("contact.text")}</p>
-          <div className={styles.actions}>
-            <a className="btn btnPrimary" href={`mailto:${CONTACT_EMAIL}`}>
-              {CONTACT_EMAIL}
+    <footer id="contacto" className={`section ${styles.contact}`}>
+      <h2>{t("contact.title")}</h2>
+      <div className={styles.reach}>
+        <p>{t("contact.text")}</p>
+        <ul>
+          <li>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </li>
+          <li>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+              LinkedIn
             </a>
-            <a className="btn btnGhost" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-              LinkedIn ↗
+          </li>
+          <li>
+            <a href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">
+              GitHub
             </a>
-            <a className="btn btnGhost" href={GITHUB_PROFILE} target="_blank" rel="noopener noreferrer">
-              GitHub ↗
-            </a>
-          </div>
-        </div>
-      </section>
-      <footer className={styles.footer}>
-        © {new Date().getFullYear()} Christian Xavier Nieto · Panamá · {t("contact.footer")}
-      </footer>
-    </>
+          </li>
+        </ul>
+      </div>
+      <p className={styles.sign}>
+        <span>Christian Xavier Nieto, Panamá, {new Date().getFullYear()}</span>
+        <span lang="en">{t("hero.tagline")}</span>
+      </p>
+    </footer>
   );
 }
 
