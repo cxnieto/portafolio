@@ -48,7 +48,7 @@ export const games: Game[] = [
     { es: "Crías quince especies de dinosaurios y luego apuntas tú el meteorito.", en: "You raise fifteen species of dinosaurs and then aim the meteor yourself." },
     { es: "Sigue la idea de Mallow Mogul, mi idle clicker anterior.", en: "It carries on from Mallow Mogul, my earlier idle clicker." }),
   { id: "ya-casi-llego", title: "¡Ya casi llego!", shots: 3, play: "/ya-casi-llego/index.html",
-    line: { es: "Un juego de mesa panameño para el navegador: todos van tarde y gana quien llegue primero a las esclusas. Contra máquinas o en línea con una sala.", en: "A Panamanian board game for the browser: everybody is late, and the first one to the locks of the canal wins. Against machines or online with a room code." },
+    line: { es: "Un juego de mesa panameño para el navegador: todos van tarde y gana quien llegue primero a las esclusas. El tablero es una maqueta 3D donde pasa de verdad lo que dicen las cartas. Contra máquinas o en línea.", en: "A Panamanian board game for the browser: everybody is late, and the first one to the locks of the canal wins. The board is a 3D model where what the cards say really happens. Against machines or online." },
     origin: { es: "Viene de ¡Voy Tarde!, un juego de mesa impreso que hice con Josef Tercero-Davis.", en: "It comes from ¡Voy Tarde!, a printed board game I made with Josef Tercero-Davis." } },
 ];
 

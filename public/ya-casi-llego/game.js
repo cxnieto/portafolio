@@ -1,13 +1,16 @@
 import { act, board, cards, GOAL, newGame, playable, think, view, waiting } from './rules.js'
-import { animals, dice, face, hero, marker, picture } from './art.js'
+import { animals, dice, face, picture } from './art.js'
 import * as net from './net.js'
+import { flat } from './flat.js'
+import { music, sounds, tune } from './sound.js'
 import { languages } from './text.js'
 
 const $ = s => document.querySelector(s), root = $('#app'), dialog = $('#dialog')
 const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(`ycl-${k}`); localStorage.setItem(`ycl-${k}`, v) } catch { return null } }
-let lang = keep('lang') ?? (navigator.language.startsWith('es') ? 'es' : 'en'), t = languages[lang], quiet = keep('quiet') === '1'
+let lang = keep('lang') ?? (navigator.language.startsWith('es') ? 'es' : 'en'), t = languages[lang]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = new URLSearchParams(location.search).has('fast')
 const wait = ms => new Promise(r => setTimeout(r, fast ? 5 : ms))
+tune.quiet = keep('quiet') === '1'; tune.silent = keep('music') === '0'
 
 function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag)
@@ -24,39 +27,6 @@ function el(tag, props = {}, ...kids) {
 }
 const button = (text, onclick, cls = '', more = {}) => el('button', { type: 'button', class: cls, onclick, ...more }, text)
 
-// Sounds made on the spot, without files.
-let audio
-function beep(...notes) {
-  if (quiet) return
-  try {
-    audio ??= new AudioContext()
-    let at = audio.currentTime
-    for (const [f, long, kind = 'triangle'] of notes) { const o = audio.createOscillator(), g = audio.createGain(); o.type = kind; o.frequency.value = f; g.gain.setValueAtTime(0.12, at); g.gain.exponentialRampToValueAtTime(0.001, at + long); o.connect(g).connect(audio.destination); o.start(at); o.stop(at + long); at += long * 0.7 }
-  } catch { /* no sound here */ }
-}
-const sounds = { roll: () => beep([180, 0.06, 'square'], [240, 0.06, 'square'], [320, 0.09, 'square']), step: () => beep([520, 0.05]), good: () => beep([520, 0.1], [780, 0.16]), bad: () => beep([240, 0.14, 'sawtooth'], [160, 0.22, 'sawtooth']), horn: () => beep([330, 0.16, 'square'], [330, 0.26, 'square']), win: () => beep([523, 0.14], [659, 0.14], [784, 0.14], [1046, 0.4]) }
-
-// The road: ten rows that go back and forth, from the bottom to the top.
-const W = 1000, H = 800, cell = i => { const row = Math.floor(i / 10), col = i % 10; return [70 + (row % 2 ? 9 - col : col) * 95.5, H - 44 - row * 79] }
-const road = () => { let d = ''; for (let i = 0; i < 100; i++) { const [x, y] = cell(i); if (!i) d = `M${x} ${y}`; else if (i % 10 === 0) { const out = x > 500 ? 66 : -66; d += `C${x + out} ${y + 79} ${x + out} ${y} ${x} ${y}` } else d += `L${x} ${y}` } return d }
-const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q4-16 2-28" stroke="#7a4b23" stroke-width="5" fill="none"/><path d="M2-28q-18-10-24 4 14-6 24-4zM2-28q18-12 26 0-14-4-26 0zM2-28q-6-20-20-18 14 4 20 18zM2-28q8-20 20-16-14 2-20 16z" fill="#1f8a4c"/></g>`
-const house = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="#23150f" stroke-width="2.500" stroke-linejoin="round"><path d="M-14 0v-16h28V0z" fill="${c}"/><path d="M-19-15L0-30l19 15z" fill="#c4402b"/><path d="M-4 0v-9h8v9z" fill="#5b3420"/></g>`
-function mapSvg() {
-  let places = 0
-  const between = [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(r => { const y = H - 44 - r * 79 + 51; return r === 7 ? [] : [tree(118 + ((r * 137) % 200), y, 0.62), tree(430 + ((r * 91) % 160), y, 0.56), house(330 + ((r * 53) % 70), y, ['#ffd23c', '#f7a1c0', '#9adcf5'][r % 3], 0.7), house(700 + ((r * 71) % 130), y, ['#9adcf5', '#ffe9a8', '#f7a1c0'][r % 3], 0.7)] }).join('')
-  return `<svg viewBox="0 0 ${W} ${H}" class="map" role="img" aria-label="${t.title}"><rect width="${W}" height="${H}" rx="26" fill="#8fd16a"/>
-  <path d="M0 222q250-22 500 0t500 0v32q-250 22-500 0T0 254z" fill="#3aa7e8"/><path d="M40 238q20-8 40 0t40 0M300 240q20-8 40 0t40 0M640 236q20-8 40 0t40 0M880 240q20-8 40 0t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
-  <path d="${road()}" fill="none" stroke="#23150f" stroke-width="55" stroke-linejoin="round" stroke-linecap="round"/><path d="${road()}" fill="none" stroke="#4b4a57" stroke-width="47" stroke-linejoin="round" stroke-linecap="round"/><path d="${road()}" fill="none" stroke="#ffd23c" stroke-width="3" stroke-dasharray="14 16" opacity=".75"/>${between}
-  ${board.map((k, i) => {
-    const [x, y] = cell(i)
-    if (k === 'home') return `<g transform="translate(${x} ${y + 18})">${house(0, 0, '#ffd23c', 1.35)}</g>`
-    if (k === 'goal') return `<g transform="translate(${x} ${y})" stroke="#23150f" stroke-width="3"><rect x="-40" y="-30" width="80" height="58" rx="8" fill="#3aa7e8"/><path d="M-40-30h15v58h-15zM25-30h15v58H25z" fill="#d9d2c3"/><path d="M-25-14L0-6l25-8M-25 10L0 18l25-8" fill="none" stroke-width="5"/></g>`
-    if (k === 'place') { const name = t.places[places++]; const w = name.length * 7.4 + 16; return `<g transform="translate(${x} ${y})"><circle r="24" fill="#fff3d0" stroke="#23150f" stroke-width="3"/><path d="M0-15l15 6q0 18-15 25-15-7-15-25z" fill="#1c9a52" stroke="#23150f" stroke-width="2.500"/><path d="M-6 0l4 5 8-10" fill="none" stroke="#fff" stroke-width="3.500"/><g transform="translate(0 33)"><rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="5" fill="#fff3d0" stroke="#23150f" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13.500" font-weight="700">${name}</text></g></g>` }
-    if (k === 'road') return `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" fill="#fff" opacity=".6" font-weight="600">${i}</text>`
-    return `<g transform="translate(${x} ${y})"><title>${i}. ${t.squares[k]}</title>${marker(k)}</g>`
-  }).join('')}<g id="cones"></g><g id="tokens"></g></svg>`
-}
-
 // Where the game lives. `mine` are the seats of this screen; `send` takes a move to the rules.
 let g, mine = [], send, leave, shown = null, busy = false, picking = null, line = [], again
 const nameOf = i => g.players[i].name
@@ -67,18 +37,19 @@ function home() {
   leave?.(); leave = null; g = null; document.body.className = 'start'
   const name = el('input', { value: keep('name') ?? '', maxlength: '14', autocomplete: 'nickname', oninput: () => keep('name', name.value) })
   let pick = Number(keep('animal') ?? 0)
-  const faces = el('div', { class: 'faces', role: 'group', 'aria-label': t.who }, animals.map((a, i) => button('', () => { pick = i; keep('animal', i); for (const b of faces.children) b.setAttribute('aria-pressed', String(b === faces.children[i])) }, '', { 'aria-label': t.animals[i], 'aria-pressed': String(i === pick), title: t.animals[i], html: face(i, 58) })))
+  const faces = el('div', { class: 'faces', role: 'group', 'aria-label': t.who }, animals.map((a, i) => button('', () => { pick = i; keep('animal', i); sounds.hop(); stage?.pick(i); for (const b of faces.children) b.setAttribute('aria-pressed', String(b === faces.children[i])) }, '', { 'aria-label': t.animals[i], 'aria-pressed': String(i === pick), title: t.animals[i], html: face(i, 62) })))
   const who = () => ({ name: name.value.trim() || t.animals[pick].split(',')[0].split(' the ')[0], animal: pick })
-  root.replaceChildren(el('main', { class: 'home' }, el('div', { class: 'poster' }, el('h1', {}, t.title), el('div', { html: hero })), el('div', { class: 'menu' }, el('p', { class: 'lead' }, t.lead), el('div', { class: 'who' }, el('label', {}, t.name, name), faces),
-    el('div', { class: 'ways' }, [[t.bots, t.botsText, () => versus(who())], [t.online, t.onlineText, () => rooms(who())], [t.same, t.sameText, () => sameScreen(who())]].map(([a, b, f], i) => el('button', { type: 'button', class: i ? 'way' : 'way first', onclick: f }, el('b', {}, a), el('span', {}, b)))),
+  root.replaceChildren(el('main', { class: 'home' }, title(), el('div', { class: 'menu' }, el('p', { class: 'lead' }, t.lead), el('div', { class: 'who' }, el('label', {}, t.name, name), faces),
+    el('div', { class: 'ways' }, [[t.bots, t.botsText, () => versus(who())], [t.online, t.onlineText, () => rooms(who())], [t.same, t.sameText, () => sameScreen(who())]].map(([a, b, f], i) => el('button', { type: 'button', class: `way way${i}`, onclick: () => { sounds.tap(); f() } }, el('b', {}, a), el('span', {}, b)))),
     el('p', { class: 'small' }, button(t.rules, howTo, 'link'), button(t.lang, () => { lang = lang === 'es' ? 'en' : 'es'; keep('lang', lang); t = languages[lang]; home() }, 'link')), el('p', { class: 'small' }, t.credits))))
+  room(); stage?.home(pick); music(false)
   document.documentElement.lang = lang
   const code = net.clean(new URLSearchParams(location.search).get('sala') ?? '')
   if (code.length === 5) { const u = new URL(location.href); u.searchParams.delete('sala'); history.replaceState(null, '', u); rooms(who(), code) }
 }
 function open(title, ...kids) { dialog.replaceChildren(el('div', {}, el('header', {}, el('h2', {}, title), button('×', () => dialog.close(), 'x', { 'aria-label': t.back })), ...kids)); if (!dialog.open) dialog.showModal() }
 function howTo() {
-  open(t.rules, el('ol', {}, t.basics.map(x => el('li', {}, x))), el('div', { class: 'signs' }, Object.entries(t.squares).map(([k, x]) => el('p', {}, el('span', { html: k === 'place' ? `<svg viewBox="-28 -28 56 56"><circle r="24" fill="#fff3d0" stroke="#23150f" stroke-width="3"/><path d="M0-15l15 6q0 18-15 25-15-7-15-25z" fill="#1c9a52" stroke="#23150f" stroke-width="2.500"/></svg>` : `<svg viewBox="-28 -28 56 56">${marker(k)}</svg>` }), x))), el('div', { class: 'deck' }, Object.keys(cards).map(id => card(id))))
+  open(t.rules, el('ol', {}, t.basics.map(x => el('li', {}, x))), el('div', { class: 'signs' }, Object.entries(t.squares).map(([k, x]) => el('p', {}, el('span', {}, drawSign?.(k, 96)), x))), el('div', { class: 'deck' }, Object.keys(cards).map((id, i) => card(id, null, false, i))))
 }
 const others = (list, n) => { const free = animals.map((_, i) => i).filter(i => !list.some(p => p.animal === i)); return Array.from({ length: n }, (_, i) => ({ name: t.animals[free[i]].split(',')[0].split(' the ')[0], animal: free[i], bot: true })) }
 
@@ -160,68 +131,176 @@ async function guest(me, code) {
   leave = () => { left = true; clearInterval(beat); line.close() }
 }
 
+// The stage is a big file, so the menu appears first and the island a moment later.
+let stage = null, drawSign = null
+const canvas = $('#stage')
+const wide = () => innerWidth > innerHeight && innerWidth > 900
+/** Tells the camera which part of the window is free. */
+function room() {
+  const start = document.body.className === 'start', b = root.querySelector('.menu')?.getBoundingClientRect()
+  stage?.size(innerWidth, innerHeight, start ? (wide() ? { right: b ? innerWidth - b.left : 0, top: 120 } : { bottom: b ? max(0, innerHeight - b.top) : 0, top: 90 }) : wide() ? { left: 230, bottom: 150, top: 40 } : { top: 110, bottom: 250 })
+}
+const { max, min } = Math
+addEventListener('resize', () => room())
+async function raise() {
+  try { await Promise.all(['800 40px Baloo', '400 40px Shrikhand'].map(f => document.fonts.load(f))) } catch { /* the letters of the system will do */ }
+  try {
+    if (new URLSearchParams(location.search).has('flat')) throw new Error('asked for the flat board')
+    const m = await import('./stage.js'); drawSign = m.sign
+    stage = m.createStage(canvas, { calm, still: fast }); stage.sound = (name, n) => sounds[name]?.(n); stage.run()
+  } catch (e) { console.info(`Flat board: ${e.message}`); canvas.remove(); stage = flat(root, face) }
+  room(); stage.names(t.places); document.body.dataset.ready = '1'
+  if (g) { stage.start(g.players.map(p => p.animal), g.players.map(p => p.pos)); stage.turn(waiting(g), mine.includes(waiting(g))) } else if (document.body.className === 'start') stage.home(Number(keep('animal') ?? 0))
+}
+const title = () => el('h1', { 'aria-label': t.title }, t.title.split(' ').map((w, i) => el('span', { style: `--i:${i}`, 'aria-hidden': 'true', 'data-w': w }, w)))
+
 // The table
-let queue = Promise.resolve()
+let queue = Promise.resolve(), last = null, had = [], turnOf = null, tipped = null
 const idle = () => queue
 function play(v) { queue = queue.then(() => tell(v)).catch(e => console.error(e)) }
+const toggle = (label, get, set) => button(label, e => { set(!get()); e.currentTarget.setAttribute('aria-pressed', String(get())) }, 'chip', { 'aria-pressed': String(get()) })
 function table() {
-  document.body.className = 'playing'; g = null; line = []; picking = null
-  root.replaceChildren(el('div', { class: 'table' }, el('header', { class: 'bar' }, el('b', { class: 'logo' }, t.title), el('span', { class: 'gap' }), button(t.rules, howTo, 'link'), button(t.mute, e => { quiet = !quiet; keep('quiet', quiet ? '1' : '0'); e.target.setAttribute('aria-pressed', String(!quiet)) }, 'link', { 'aria-pressed': String(!quiet) }), button(t.menu, home, 'link')), el('div', { class: 'board', html: mapSvg() }), el('aside', { id: 'side' }, el('ul', { id: 'players' }), el('ol', { id: 'log', 'aria-live': 'polite' })), el('section', { id: 'mine' })), el('div', { id: 'veil', hidden: true }))
+  document.body.className = 'playing'; g = null; line = []; picking = null; last = null; had = []; turnOf = null; tipped = null
+  root.replaceChildren(el('div', { class: 'table' }, el('header', { class: 'bar' }, el('b', { class: 'logo' }, t.title), el('span', { class: 'gap' }),
+    toggle(t.map, () => !!stage?.all, on => stage?.view(on)), toggle(t.music, () => !tune.silent, on => { tune.silent = !on; keep('music', on ? '1' : '0'); music(on) }), toggle(t.mute, () => !tune.quiet, on => { tune.quiet = !on; keep('quiet', on ? '0' : '1') }), button(t.rules, howTo, 'chip'), button(t.menu, home, 'chip')),
+    el('ul', { id: 'players' }), el('ol', { id: 'log', 'aria-live': 'polite' }), el('div', { id: 'air', 'aria-hidden': 'true' }), el('section', { id: 'mine' })), el('div', { id: 'veil', hidden: true }))
+  room(); stage?.names(t.places); music(true)
 }
-const token = i => root.querySelector(`#t${i}`)
-function spot(i, pos, players) { const [x, y] = cell(pos), here = players.flatMap((p, k) => (p.pos === pos ? [k] : [])), n = here.indexOf(i), spread = here.length > 1 && n >= 0 ? (n - (here.length - 1) / 2) * 30 : 0; return [x + spread, y - 6] }
-function put(i, pos, players, hop) { const [x, y] = spot(i, pos, players), e = token(i); e.style.transform = `translate(${x}px, ${y}px)`; if (hop && !calm && !fast) e.firstElementChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-20px)' }, { transform: 'translateY(0)' }], { duration: 170 }) }
-function log(text, bad) { line.unshift([text, bad]); line = line.slice(0, 30); $('#log')?.replaceChildren(...line.map(([x, b]) => el('li', { class: b ? 'bad' : '' }, x))) }
+// Drag to look around, wheel or pinch to come closer.
+const fingers = new Map()
+canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId) })
+canvas.addEventListener('pointermove', e => { const p = fingers.get(e.pointerId); if (!p) return; const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1], q = [e.clientX, e.clientY]; if (other) stage?.zoom(Math.hypot(p[0] - other[0], p[1] - other[1]) / (Math.hypot(q[0] - other[0], q[1] - other[1]) || 1)); else stage?.drag(q[0] - p[0], q[1] - p[1]); fingers.set(e.pointerId, q) })
+for (const x of ['pointerup', 'pointercancel']) canvas.addEventListener(x, e => fingers.delete(e.pointerId))
+canvas.addEventListener('wheel', e => { e.preventDefault(); stage?.zoom(1 + max(-0.2, min(0.2, e.deltaY / 700))) }, { passive: false })
+
+function log(text, bad) { line.unshift([text, bad]); line = line.slice(0, 30); const li = el('li', { class: bad ? 'bad' : '' }, text), box = $('#log'); box?.prepend(li); while (box?.children.length > 30) box.lastChild.remove() }
+/** A word that jumps out of somebody's head. */
+function shout(i, words, kind = '') { const p = !fast && stage?.where(i); if (!p) return; const e = el('b', { class: `shout ${kind}`, style: `left:${p.x}px;top:${p.y}px` }, words); $('#air').append(e); setTimeout(() => e.remove(), 1300) }
+/** Walking comes before what was found on the way, so that it is seen in that order. */
+function inOrder(events) { const list = [...events]; list.forEach((e, k) => { if (e.what !== 'walk') return; let at = k; while (at > 0 && ['cash', 'cone', 'jam'].includes(list[at - 1].what) && list[at - 1].who === e.who) at--; list.splice(at, 0, ...list.splice(k, 1)) }); return list }
+const RED = ['light', 'police', 'jail', 'bump', 'flood', 'cone', 'jam', 'firulais', 'lost', 'skip']
 
 /** Tells what happened one thing at a time, and then leaves the table as it is now. */
 async function tell(v) {
   if (!$('#log')) return
-  const first = !g, before = g?.players.map(p => p.pos) ?? v.players.map(p => p.pos)
+  const first = !g, at = (g ?? v).players.map(p => p.pos), S = fast ? null : stage
+  if (g?.ask) last = g.ask.card
   g = v
-  if (first || !token(0)) { $('#tokens').innerHTML = v.players.map((p, i) => `<g id="t${i}" class="token"><g><ellipse cy="26" rx="21" ry="6" opacity=".35"/><circle r="26" fill="${animals[p.animal].color}" stroke="#fff" stroke-width="4"/><svg x="-23" y="-25" width="46" height="46" viewBox="0 0 80 80">${animals[p.animal].draw}</svg></g></g>`).join('') ; v.players.forEach((_, i) => put(i, before[i], v.players)) }
+  if (first) { stage?.start(v.players.map(p => p.animal), at); side(); hand(true); await wait(calm ? 300 : 1500) }
   side(); hand(true)
-  const at = v.players.map((p, i) => ({ pos: before[i] }))
-  for (const e of v.events ?? []) {
-    const c = e.card ? t.cards[e.card][0] : e.cards?.map(x => t.cards[x][0]).join(', ')
-    const words = t.events[e.what]?.(nameOf(e.who), e, c, e.target === undefined ? null : nameOf(e.target))
-    if (words) log(words, ['light', 'police', 'jail', 'bump', 'flood', 'cone', 'jam', 'firulais', 'lost', 'skip'].includes(e.what))
-    if (e.what === 'roll' || e.what === 'gas' || e.what === 'zebra') { sounds.roll(); await throwDie(e.roll) }
-    if (e.what === 'card') { (cards[e.card].go ? sounds.good : sounds.horn)(); await flash(e) }
-    if (['light', 'police', 'jail', 'bump', 'flood', 'cone', 'firulais', 'lost'].includes(e.what)) { sounds.bad(); await wait(350) }
-    if (e.what === 'walk') for (const pos of e.path.slice(1)) { at[e.who].pos = pos; put(e.who, pos, at, true); sounds.step(); await wait(170) }
-    if (e.what === 'jump') { at[e.who].pos = e.path[1]; put(e.who, e.path[1], at, true); await wait(420) }
-    if (e.what === 'win') sounds.win()
+  let before = null
+  for (const e of inOrder(v.events ?? [])) {
+    if (!$('#log')) return
+    const i = e.who, c = e.card ? t.cards[e.card][0] : e.cards?.map(x => t.cards[x][0]).join(', '), words = t.events[e.what]?.(nameOf(i), e, c, e.target === undefined ? null : nameOf(e.target))
+    const act = async (name, sound) => { if (sound) sounds[sound](); await wait(S?.scene(name, i) ?? 150) }
+    if (words) log(words, RED.includes(e.what))
+    switch (e.what) {
+      case 'roll': case 'gas': case 'zebra':
+        if (e.what !== 'roll') await act(e.what, 'good')
+        sounds.roll(); S?.turn(i, mine.includes(i)); await wait(S?.roll(i, e.roll) ?? 500); showDie(e.roll); shout(i, e.what === 'roll' && e.total !== e.roll ? `${e.roll}${e.total > e.roll ? '+' : '−'}${Math.abs(e.total - e.roll)}` : e.roll, 'n'); await wait(260); break
+      case 'card':
+        last = e.card; await showCard(e)
+        if (cards[e.card].vehicle) { sounds[e.card === 'diablo' ? 'horn' : e.card === 'metro' ? 'train' : 'motor'](); await wait(S?.vehicle(i, e.card) ?? 200); if (e.card === 'diablo') shout(i, '+2', 'good') }
+        if (e.card === 'protesta') await act('protesta', 'crowd')
+        if (e.card === 'gasolina') await act('gasolina', 'bad')
+        break
+      case 'walk': {
+        const to = e.path.at(-1), money = e.path.slice(1).filter(x => board[x] === 'cash').length
+        if (S?.riding(i)) { sounds.motor(); await wait(S.travel(i, e.path[0], to)) }
+        else for (const [k, x] of e.path.slice(1).entries()) { const from = e.path[k]; sounds.step(k); await wait(S ? S.hop(i, from, x, x === to) : 40); if (board[x] === 'cash') { sounds.coin(); void S?.scene('cash', i) } }
+        if (money) { sounds.coin(); shout(i, `+${money}`, 'good') }
+        at[i] = to; if (e.path.length > 1) await wait(220); break
+      }
+      case 'jump': {
+        const [from, to] = e.path
+        if (before === 'stop') { sounds.horn(); await wait(S?.vehicle(i, 'stop') ?? 100) }
+        if (S?.riding(i)) { sounds[before === 'police' ? 'siren' : 'motor'](); await wait(S.travel(i, from, to)) } else { sounds.fall(); shout(i, `−${from - to}`, 'bad'); await wait(S?.thrown(i, to) ?? 200) }
+        at[i] = to; if (before === 'police') await act('jail'); break
+      }
+      case 'police': await act('police', 'siren'); break
+      case 'jail': await act('jail'); break
+      case 'light': await act('light', 'bad'); shout(i, '−1', 'bad'); break
+      case 'flood': shout(i, '−2', 'bad'); await act('flood', 'splash'); break
+      case 'cone': await act('cone', 'bad'); break
+      case 'bump': sounds.bad(); break
+      case 'jam': await act('jam', 'horn'); break
+      case 'stop': break
+      case 'placed': S?.lookAt(e.at); await wait(260); stage?.cones(v.cones); await wait(700); break
+      case 'firulais': await act('firulais', 'dash'); shout(i, 'Zzz', 'bad'); break
+      case 'lost': await act(last === 'policia' ? 'policia' : 'choque', last === 'policia' ? 'siren' : 'dash'); if (e.cards.length) shout(i, `−${e.cards.length}`, 'bad'); break
+      case 'dry': shout(i, e.roll, e.dry ? 'bad' : 'good'); await act('dry'); break
+      case 'swap': await act('dry', 'flip'); break
+      case 'bribe': sounds.coin(); await act('soborno', 'good'); break
+      case 'skip': shout(i, 'Zzz', 'bad'); await act('skip', 'bad'); break
+      case 'win': break
+    }
+    before = e.what
   }
-  if (!token(0)) return
-  v.players.forEach((p, i) => put(i, p.pos, v.players))
-  $('#cones').innerHTML = v.cones.map(i => { const [x, y] = cell(i); return `<g transform="translate(${x} ${y})">${marker('cone')}</g>` }).join('')
-  if (mine.length > 1 && waiting(v) !== null && shown !== waiting(v)) { shown = null; veil() }
+  if (!$('#log')) return
+  const w = waiting(v)
+  stage?.settle(v.players.map(p => p.pos), fast); stage?.cones(v.cones)
+  if (mine.length > 1 && w !== null && shown !== w) { shown = null; veil() }
+  if (w !== null) stage?.turn(w, mine.includes(w))
   side(); hand()
-  if (v.winner !== null) finish()
+  if (w !== null && turnOf !== w && mine.length === 1 && mine[0] === w) { sounds.turn(); banner(t.yours) }
+  turnOf = w
+  if (v.winner !== null) { stage?.win(v.winner); music(false); sounds.win(); shout(v.winner, '99', 'n'); await wait(calm ? 800 : 4600); if ($('#log')) finish() }
 }
-async function throwDie(n) { const d = $('#die'); if (!d) return; for (let i = 0; i < (calm || fast ? 1 : 7); i++) { d.innerHTML = dice(1 + ((n + i * 2) % 6)); await wait(55) } d.innerHTML = dice(n); await wait(380) }
-async function flash(e) { const c = card(e.card); c.classList.add('flash'); root.append(c); await wait(1150); c.remove() }
+const showDie = n => { const d = $('#die'); if (d) { d.innerHTML = dice(n); if (!calm) d.animate([{ scale: 1.5, rotate: '-20deg' }, { scale: 1, rotate: '0deg' }], { duration: 420, easing: 'cubic-bezier(.2,1.8,.4,1)' }) } }
+function banner(words) { if (fast) return; const e = el('div', { class: 'ribbon' }, el('b', {}, words)); $('#air').append(e); setTimeout(() => e.remove(), 1500) }
+/** The card goes from whoever plays it to the middle, turns around, and flies to whoever it hits. */
+async function showCard(e) {
+  sounds.flip()
+  const c = card(e.card), box = el('div', { class: 'flash' }, el('div', { class: 'turn' }, c, el('div', { class: 'back' }))), chip = $('#players')?.children[e.who]?.getBoundingClientRect(), own = mine.includes(e.who)
+  if (fast) return
+  $('#air').append(box)
+  const from = own || !chip ? [0, innerHeight * 0.5] : [chip.left + chip.width / 2 - innerWidth / 2, chip.top - innerHeight * 0.42], out = e.target === undefined ? stage?.where(e.who) : stage?.where(e.target), to = out ? [out.x - innerWidth / 2, out.y + 40 - innerHeight * 0.42] : [0, -300]
+  const opts = { duration: calm ? 1 : 460, easing: 'cubic-bezier(.2,1.25,.4,1)', fill: 'both' }
+  box.animate([{ transform: `translate(${from[0]}px,${from[1]}px) scale(.35) rotate(-18deg)` }, { transform: 'none' }], opts)
+  box.firstChild.animate([{ transform: `rotateY(${own ? 0 : 180}deg)` }, { transform: `rotateY(${own ? 360 : 0}deg)` }], opts)
+  await wait(330); (cards[e.card].go ? sounds.good : sounds.horn)(); if (!calm) stage?.thud?.(cards[e.card].go ? 0.15 : 0.4); await wait(own ? 760 : 1050)
+  box.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${to[0]}px,${to[1]}px) scale(.08) rotate(24deg)`, opacity: 0.6 }], { duration: calm ? 1 : 300, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'both' }); sounds.dash(); await wait(280); box.remove()
+}
 
 function side() {
-  const w = waiting(g)
-  $('#players').replaceChildren(...g.players.map((p, i) => el('li', { class: w === i ? 'on' : '', style: `--c:${animals[p.animal].color}` }, el('span', { html: face(p.animal, 46) }), el('div', {}, el('b', {}, p.name), el('small', {}, [t.square(p.pos), t.count(p.count ?? p.hand.length), p.skip > 0 && t.skips, p.less > 0 && t.less, p.dry > 0 && t.dry, p.away && t.bot].filter(Boolean).join(', '))), el('progress', { max: String(GOAL), value: String(p.pos), 'aria-hidden': 'true' }))))
+  const w = waiting(g), order = g.players.map((_, i) => i).sort((a, b) => g.players[b].pos - g.players[a].pos)
+  const old = [...$('#players').children].map(x => x.className.includes('on'))
+  $('#players').replaceChildren(...g.players.map((p, i) => el('li', { class: `${w === i ? 'on' : ''}${old[i] || w !== i ? '' : ' fresh'}`, style: `--c:${animals[p.animal].color};--p:${p.pos / GOAL}` }, el('span', { class: 'mug', html: face(p.animal, 58) }), el('div', {}, el('b', {}, p.name), el('small', {}, [t.square(p.pos), t.count(p.count ?? p.hand.length), p.skip > 0 && t.skips, p.less > 0 && t.less, p.dry > 0 && t.dry, p.away && t.bot].filter(Boolean).join(', '))), el('em', { 'aria-hidden': 'true' }, order.indexOf(i) + 1), el('span', { class: 'way-bar', 'aria-hidden': 'true' }))))
 }
-function card(id, on, dead) { const [name, text, quote] = t.cards[id]; return el(on || dead ? 'button' : 'div', { class: `card ${cards[id].go ? 'go' : 'no'}`, ...(on || dead ? { type: 'button', onclick: on, disabled: !on } : {}) }, el('b', {}, name), el('span', { html: picture(id) }), el('small', {}, text), el('i', {}, quote)) }
+function card(id, on, dead, i = 0) {
+  const [name, text, quote] = t.cards[id]
+  return el(on || dead ? 'button' : 'div', { class: `card ${cards[id].go ? 'go' : 'no'} is-${id}`, style: `--n:${i}`, ...(on || dead ? { type: 'button', onclick: on, disabled: !on } : {}) }, el('span', { class: 'art', html: picture(id) }), el('b', {}, name), el('small', {}, text), el('i', {}, quote), el('span', { class: 'foil', 'aria-hidden': 'true' }))
+}
+const touch = matchMedia('(pointer: coarse)').matches
+/** Cards lean towards the pointer, and their picture moves apart from the background. */
+document.addEventListener('pointermove', e => { const c = !calm && e.pointerType === 'mouse' && e.target.closest?.('.card'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--x', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); c.style.setProperty('--y', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)) })
 
 function hand(waitingForStory) {
   const box = $('#mine'); if (!box || !g) return
   const me = seat(), w = waiting(g), turn = !waitingForStory && w !== null && w === me
-  if (me === null || me === undefined) { box.replaceChildren(); return }
-  const p = g.players[me], ask = turn && g.ask
+  if (me === null || me === undefined) { box.replaceChildren(); had = []; return }
+  const p = g.players[me], ask = turn && g.ask, targets = picking && playable(g, me, picking), n = p.hand.length
   const status = g.winner !== null ? '' : picking ? t.choose : ask ? t.bribeAsk(t.cards[g.ask.card][0]) : turn && g.phase === 'discard' ? t.discard : turn ? t.yours : t.turn(nameOf(w ?? g.turn))
-  const targets = picking && playable(g, me, picking)
-  box.replaceChildren(el('div', { class: 'act' }, el('div', { id: 'die', html: dice(g.roll ?? 1) }), el('div', {}, el('p', { class: turn ? 'status on' : 'status', role: 'status' }, status, turn && g.plus > 0 && ` (${t.plus(g.plus)})`), el('p', { class: 'row' }, picking ? [targets.map(i => button(nameOf(i), () => { const c = picking; picking = null; send({ do: 'card', card: c, target: i }) }, 'big')), button(t.cancel, () => { picking = null; hand() }, 'link')] : ask ? [button(t.pay, () => send({ do: 'bribe', yes: true }), 'big'), button(t.take, () => send({ do: 'bribe', yes: false }))] : [g.phase === 'before' || !turn ? button(t.roll, () => send({ do: 'roll' }), 'big', { disabled: !turn }) : g.phase === 'after' && button(t.end, () => send({ do: 'end' }), 'big')]))),
-    el('div', { class: 'cards', role: 'group', 'aria-label': t.hand }, p.hand.map((id, i) => { const can = turn && !picking && (g.phase === 'discard' ? [] : playable(g, me, id)); return card(id, can && (() => { if (g.phase === 'discard') send({ do: 'discard', index: i }); else if (cards[id].target) { picking = id; hand() } else send({ do: 'card', card: id }) }), true) })))
+  const old = [...had]; let fresh = 0; had = [...p.hand]
+  const list = p.hand.map((id, i) => {
+    const can = turn && !picking && (g.phase === 'discard' ? [] : playable(g, me, id)), was = old.indexOf(id); if (was >= 0) old.splice(was, 1)
+    const use = () => { if (touch && tipped !== i) { tipped = i; tip(id, i); return } tipped = null; sounds.tap(); if (g.phase === 'discard') send({ do: 'discard', index: i }); else if (cards[id].target) { picking = id; hand() } else send({ do: 'card', card: id }) }
+    const c = card(id, can && use, true, i); c.style.setProperty('--f', i - (n - 1) / 2); if (picking === id) c.classList.add('chosen')
+    if (was < 0 && !fast && !calm) { const k = fresh++; c.animate([{ transform: 'translate(46vw, -46vh) rotate(50deg) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.3 }, {}], { duration: 520, delay: k * 110, easing: 'cubic-bezier(.2,1.1,.4,1)', fill: 'backwards' }); setTimeout(() => sounds.flip(), k * 110) }
+    return c
+  })
+  tipped = null
+  box.replaceChildren(el('div', { class: `act${turn ? ' on' : ''}`, hidden: g.winner !== null }, el('div', { id: 'die', html: dice(g.roll ?? 1) }), el('div', {}, el('p', { class: turn ? 'status on' : 'status', role: 'status' }, status, turn && g.plus > 0 && ` (${t.plus(g.plus)})`), el('p', { class: 'row' }, picking ? [targets.map(i => button(nameOf(i), () => { const c = picking; picking = null; send({ do: 'card', card: c, target: i }) }, 'big')), button(t.cancel, () => { picking = null; hand() }, 'link')] : ask ? [button(t.pay, () => send({ do: 'bribe', yes: true }), 'big'), button(t.take, () => send({ do: 'bribe', yes: false }))] : [g.phase === 'before' || !turn ? button(t.roll, () => send({ do: 'roll' }), 'big', { disabled: !turn }) : g.phase === 'after' && button(t.end, () => { sounds.tap(); send({ do: 'end' }) }, 'big')]))),
+    el('p', { id: 'tip', hidden: true }), el('div', { class: 'cards', role: 'group', 'aria-label': t.hand, style: `--count:${n}`, onpointerdown: e => { const k = list.indexOf(e.target.closest('.card')); if (touch && k >= 0 && list[k].disabled) tip(p.hand[k], k) } }, list))
 }
+function tip(id, i) { const e = $('#tip'); e.hidden = false; e.replaceChildren(el('b', {}, t.cards[id][0]), ' ', t.cards[id][1]); [...root.querySelectorAll('#mine .card')].forEach((c, k) => c.classList.toggle('chosen', k === i)) }
 function veil() {
-  const w = waiting(g), v = $('#veil'); v.hidden = false
-  v.replaceChildren(el('div', {}, el('span', { html: face(g.players[w].animal, 130) }), el('h2', {}, t.pass(nameOf(w))), button(t.ready, () => { shown = w; v.hidden = true; reshow() }, 'big')))
+  const w = waiting(g), v = $('#veil'); v.hidden = false; v.style.setProperty('--c', animals[g.players[w].animal].color)
+  v.replaceChildren(el('div', {}, el('span', { html: face(g.players[w].animal, 190) }), el('h2', {}, t.pass(nameOf(w))), button(t.ready, () => { shown = w; v.hidden = true; reshow() }, 'big')))
   v.querySelector('button').focus()
 }
-function finish() { const i = g.winner, me = mine.length === 1 && mine[0] === i; open(me ? t.youWin : t.win(nameOf(i)), el('div', { class: 'end' }, el('span', { html: face(g.players[i].animal, 150) }), el('p', {}, t.winText)), el('p', { class: 'row' }, again && button(t.again, () => { dialog.close(); again() }, 'big'), button(t.menu, () => { dialog.close(); home() }))) }
-home()
+function finish() {
+  const i = g.winner, me = mine.length === 1 && mine[0] === i, order = g.players.map((p, k) => [k, p.pos]).sort((a, b) => b[1] - a[1])
+  open(me ? t.youWin : t.win(nameOf(i)), el('div', { class: 'end' }, el('ol', { class: 'podium' }, order.map(([k, pos], n) => el('li', { style: `--c:${animals[g.players[k].animal].color};--n:${n}` }, el('span', { html: face(g.players[k].animal, n ? 74 : 118) }), el('b', {}, nameOf(k)), el('small', {}, t.square(pos))))), el('p', {}, t.winText)), el('p', { class: 'row' }, again && button(t.again, () => { dialog.close(); again() }, 'big'), button(t.menu, () => { dialog.close(); home() })))
+}
+home(); void raise()
