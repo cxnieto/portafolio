@@ -60,6 +60,7 @@
   background: linear-gradient(90deg, color-mix(in oklab, var(--hue) 34%, var(--navy)) 50%, color-mix(in oklab, var(--hue) 24%, var(--navy)) 50%);
   transition: background-color 0.4s;
   perspective: 1600px;
+  z-index: 1;
   touch-action: pan-y;
   user-select: none;
 }
@@ -111,7 +112,8 @@
 
 .card[data-slot="2"],
 .card[data-slot="-2"] {
-  opacity: 0;
+  filter: brightness(0.2) saturate(0.5);
+  transform: translateX(calc(var(--slot) * 46%)) rotateY(calc(var(--slot) * -10deg)) scale(0.52);
   pointer-events: none;
 }
 
@@ -375,31 +377,51 @@
   width: min(96vw, 150dvh);
   max-width: none;
   max-height: 96dvh;
-  padding: 0;
+  padding: 4rem 0 0;
   border: 0;
   background: none;
 }
 
 .dialog::backdrop {
-  background: #050812e6;
+  background: #050812f7;
 }
 
 .dialog img {
-  width: 100%;
-  height: auto;
+  display: block;
+  max-width: 100%;
+  max-height: calc(96dvh - 4rem);
+  margin: 0 auto;
   border-radius: 12px;
 }
 
 .dialog button {
   position: absolute;
-  right: 1rem;
-  top: 1rem;
+  right: 0;
+  top: 0.6rem;
 }
 
 @keyframes arrive {
   from {
     opacity: 0;
     transform: translateY(10px);
+  }
+}
+
+@media (min-width: 861px) and (max-height: 820px) {
+  .selector {
+    --stage: clamp(210px, 35dvh, 300px);
+  }
+
+  .name {
+    padding: 0.8rem 0 0.8rem var(--edge);
+  }
+
+  .name h2 {
+    font-size: 2.6rem;
+  }
+
+  .actions {
+    padding: 0.8rem var(--edge) 0.8rem 0;
   }
 }
 
