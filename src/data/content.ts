@@ -264,6 +264,7 @@ export const projects: Project[] = [
     },
     tags: ["JavaScript", "Program synthesis", "Web Workers"],
     repoUrl: `${GITHUB_PROFILE}/by-example`,
+    demoUrl: "/by-example/index.html",
   },
   {
     id: "dress-rehearsal",

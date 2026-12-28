@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>by-example: fix a messy file with two rows</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root { --paper: #fbfaf7; --ink: #1d2433; --dim: #667085; --rule: #dcd9d0; --yours: #0b6e4f; --guess: #f0f6f2; --doubt: #fff0cc; --edge: #b7791f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 36px 20px 80px; }
+  h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 0 0 8px; max-width: 22ch; letter-spacing: -.02em; }
+  .lead { color: var(--dim); margin: 0 0 22px; max-width: 62ch; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; align-items: center; }
+  button, .file { font: inherit; font-weight: 600; padding: 9px 15px; border: 1px solid var(--ink); border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+  button.main { background: var(--yours); border-color: var(--yours); color: #fff; } button:disabled { opacity: .4; cursor: default; }
+  .file input { position: absolute; opacity: 0; width: 1px; } :is(button, input, .file:focus-within):focus-visible, .file:focus-within { outline: 3px solid #8ecbb3; outline-offset: 2px; }
+  label.check { display: flex; gap: 7px; align-items: center; color: var(--dim); }
+  .scroll { overflow: auto; max-height: 62vh; border: 1px solid var(--rule); background: #fff; }
+  table { border-collapse: separate; border-spacing: 0; min-width: 100%; font: 14px/1.4 ui-monospace, "Cascadia Mono", monospace; }
+  th, td { padding: 0; border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); text-align: left; white-space: pre; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+  td.in, th.in { padding: 8px 11px; color: var(--dim); } td.in { color: var(--ink); }
+  th { position: sticky; top: 0; background: #f3f1ea; z-index: 1; font-weight: 600; } th.out { border-top: 3px solid var(--yours); }
+  .first-out { border-left: 3px solid var(--yours); }
+  input.cell { width: 100%; min-width: 190px; border: 0; padding: 8px 11px; font: inherit; color: var(--ink); background: var(--guess); }
+  input.cell.yours { background: #fff; font-weight: 700; color: var(--yours); } input.cell.doubt { background: var(--doubt); box-shadow: inset 3px 0 var(--edge); } input.cell.none { background: #fff; }
+  #say { margin: 18px 0 0; min-height: 3em; } #say ul { margin: 6px 0; padding-left: 20px; } #say b { font-weight: 650; }
+  .doubts { color: #7a4d0b; } .chips button { font: 13px ui-monospace, monospace; padding: 4px 9px; border-color: var(--edge); margin: 3px 4px 3px 0; }
+  textarea { width: 100%; height: 120px; font: 14px ui-monospace, monospace; padding: 10px; border: 1px solid var(--rule); border-radius: 6px; } dialog { width: min(720px, 94vw); border: 1px solid var(--ink); border-radius: 10px; padding: 22px; }
+  @media (max-width: 640px) { input.cell { min-width: 132px; } td.in, th.in { padding: 8px 9px; } .first-out:last-child { position: sticky; right: 0; z-index: 1; box-shadow: -10px 0 12px -4px #0003; } th.first-out:last-child { z-index: 2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Type two rows the way you want them. The rest follows.</h1>
+  <p class="lead">Open a messy file and write the first results in the green columns. Yellow cells are the ones worth checking. Your file never leaves this page.</p>
+  <div class="bar">
+    <label class="file">Open a file<input type="file" id="file" accept=".csv,.tsv,.txt,text/*"></label>
+    <button id="paste">Paste data</button>
+    <button id="add">Add a result column</button>
+    <button id="undo" disabled title="Ctrl+Z">Undo</button>
+    <button id="redo" disabled title="Ctrl+Y">Redo</button>
+    <button id="csv" class="main" disabled>Download CSV</button>
+    <button id="recipe" disabled>Save recipe</button>
+    <label class="check"><input type="checkbox" id="header" checked> First row has names</label>
+  </div>
+  <div class="scroll"><table id="table"></table></div>
+  <div id="say" aria-live="polite"></div>
+  <dialog id="dialog"><form method="dialog"><label>Paste rows from a spreadsheet, a log or anything with one record per line<textarea id="text"></textarea></label><div class="bar" style="margin:12px 0 0"><button class="main" value="ok">Use it</button><button value="no">Cancel</button></div></form></dialog>
+</main>
+<script type="module">
+import { parse, write } from "./src/csv.js";
+const $ = (id) => document.getElementById(id), LIMIT = 200;
+const SAMPLE = `Contact,Joined,Paid
+"NIETO, Ana maria",2026-03-07 14:05,"1,240.5"
+"de León, josé",12 Apr 2026 9:30,85
+"Pérez, LUIS",2026-11-30 18:20,"12,000"
+"O'Brien, sarah jane",3 May 2026 11:45,310.75
+"Chen, wei",2026-01-15 08:00,99.9
+"ROJAS, eva",28 Feb 2026 16:10,"2,450"`;
+const worker = new Worker("./src/worker.js", { type: "module" });
+let raw = [], results = [], job = 0, past = [], future = [];
+
+// Every change keeps what was typed before it. The rules are worked out again, so only the examples are kept.
+const typed = () => results.map(({ name, given }) => ({ name, given: new Map(given) }));
+const remember = (before = typed()) => (past.push({ raw, header: $("header").checked, typed: before }), past.length > 200 && past.shift(), (future = []), buttons());
+const buttons = () => (($("undo").disabled = !past.length), ($("redo").disabled = !future.length));
+function travel(from, to) {
+  if (!from.length) return;
+  to.push({ raw, header: $("header").checked, typed: typed() });
+  const then = from.pop();
+  raw = then.raw;
+  $("header").checked = then.header;
+  results = then.typed.map(({ name, given }) => Object.assign(column(name), { given }));
+  draw();
+  results.forEach((r, k) => r.given.size && ask(k));
+  buttons();
+}
+
+const names = () => ($("header").checked ? raw[0] : raw[0]?.map((_, i) => `column ${i + 1}`)) ?? [];
+const rows = () => raw.slice($("header").checked ? 1 : 0);
+const column = (name) => ({ name, given: new Map(), values: null, program: null, doubts: new Map(), words: [], id: 0 });
+
+function load(text, first) {
+  first || remember();
+  raw = parse(text);
+  results = [column("Result")];
+  draw();
+}
+function draw() {
+  const table = $("table"), data = rows().slice(0, LIMIT);
+  table.replaceChildren();
+  const head = table.createTHead().insertRow();
+  for (const n of names()) head.append(Object.assign(document.createElement("th"), { className: "in", textContent: n }));
+  results.forEach((r, k) => {
+    const th = Object.assign(document.createElement("th"), { className: `out ${k ? "" : "first-out"}` });
+    const input = Object.assign(document.createElement("input"), { className: "cell yours", value: r.name, ariaLabel: `Name of result column ${k + 1}` });
+    input.onfocus = () => (input.before = typed());
+    input.oninput = () => (r.name = input.value);
+    input.onchange = () => remember(input.before);
+    th.append(input);
+    head.append(th);
+  });
+  const body = table.createTBody();
+  data.forEach((row, i) => {
+    const tr = body.insertRow();
+    for (const c of row) Object.assign(tr.insertCell(), { className: "in", textContent: c, title: c });
+    results.forEach((r, k) => {
+      const td = Object.assign(tr.insertCell(), { className: k ? "" : "first-out" });
+      const input = Object.assign(document.createElement("input"), { className: "cell none", ariaLabel: `${r.name}, row ${i + 1}` });
+      input.dataset.at = `${k}:${i}`;
+      input.onchange = () => {
+        if (input.value === "" && !r.given.has(i)) return paint();
+        remember();
+        input.value === "" ? r.given.delete(i) : r.given.set(i, input.value);
+        ask(k);
+      };
+      input.onkeydown = (e) => {
+        const next = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (next) e.preventDefault(), document.querySelector(`[data-at="${k}:${i + next}"]`)?.focus();
+      };
+      td.append(input);
+    });
+  });
+  paint();
+}
+function ask(k) {
+  const r = results[k];
+  if (!r.given.size) {
+    Object.assign(r, { values: null, program: null, doubts: new Map(), words: [] });
+    return paint();
+  }
+  r.id = ++job;
+  worker.postMessage({ id: job, examples: [...r.given].map(([i, v]) => [rows()[i], v]), rows: rows(), columns: names() });
+}
+worker.onmessage = ({ data }) => {
+  const r = results.find((x) => x.id === data.id);
+  if (!r) return;
+  Object.assign(r, { values: data.values, program: data.program, words: data.words, doubts: new Map(data.doubts.filter((d) => !r.given.has(d.row)).map((d) => [d.row, d.options])) });
+  paint();
+};
+function paint() {
+  for (const input of document.querySelectorAll("[data-at]")) {
+    const [k, i] = input.dataset.at.split(":").map(Number), r = results[k], given = r.given.has(i), value = given ? r.given.get(i) : (r.values?.[i] ?? "");
+    if (document.activeElement !== input || given || r.values) input.value = value;
+    input.className = `cell ${given ? "yours" : r.doubts.has(i) ? "doubt" : r.values ? "" : "none"}`;
+  }
+  const say = $("say");
+  say.replaceChildren();
+  results.forEach((r, k) => {
+    if (!r.given.size) return;
+    const box = document.createElement("div");
+    const line = (text, tag = "p", cls = "") => box.appendChild(Object.assign(document.createElement(tag), { textContent: text, className: cls }));
+    if (r.id && !r.program) line(`${r.name}: no simple rule gives those ${r.given.size} results. Check them for a typo, or split the job into two columns.`);
+    else {
+      line(`${r.name} =`, "b");
+      const list = box.appendChild(document.createElement("ul"));
+      for (const w of r.words) list.append(Object.assign(document.createElement("li"), { textContent: w }));
+      const [first] = r.doubts;
+      if (first) {
+        line(`${r.doubts.size} ${r.doubts.size === 1 ? "cell is" : "cells are"} not certain. Which is right for row ${first[0] + 1}?`, "div", "doubts");
+        const chips = box.appendChild(Object.assign(document.createElement("div"), { className: "chips" }));
+        for (const option of first[1].slice(0, 6)) {
+          const b = chips.appendChild(Object.assign(document.createElement("button"), { textContent: option || "(empty)" }));
+          b.onclick = () => (remember(), r.given.set(first[0], option), ask(k));
+        }
+      }
+    }
+    say.append(box);
+  });
+  if (rows().length > LIMIT) say.append(Object.assign(document.createElement("p"), { textContent: `Showing ${LIMIT} of ${rows().length} rows. The download has all of them.` }));
+  $("csv").disabled = $("recipe").disabled = !results.some((r) => r.program);
+}
+const save = (name, text, type) => {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("csv").onclick = () => {
+  const ready = results.filter((r) => r.program);
+  save("fixed.csv", "\uFEFF" + write([ready.map((r) => r.name), ...rows().map((_, i) => ready.map((r) => r.given.get(i) ?? r.values[i]))]), "text/csv");
+};
+$("recipe").onclick = () => save("recipe.json", JSON.stringify({ header: $("header").checked, columns: results.filter((r) => r.program).map(({ name, program }) => ({ name, program })) }, null, 1), "application/json");
+$("file").onchange = async (e) => e.target.files[0] && load(await e.target.files[0].text());
+$("header").onchange = () => { $("header").checked = !$("header").checked; remember(); $("header").checked = !$("header").checked; results.forEach((r) => (r.given.clear(), (r.values = r.program = null), r.doubts.clear())); draw(); };
+$("undo").onclick = () => travel(past, future);
+$("redo").onclick = () => travel(future, past);
+document.onkeydown = (e) => {
+  const key = e.key.toLowerCase(), typing = e.target.matches("textarea") || (e.target.matches("input.cell") && e.target.dirty);
+  if (!(e.ctrlKey || e.metaKey) || typing || (key !== "z" && key !== "y")) return;
+  e.preventDefault();
+  key === "y" || e.shiftKey ? travel(future, past) : travel(past, future);
+};
+document.oninput = (e) => (e.target.dirty = true);
+document.addEventListener("change", (e) => (e.target.dirty = false));
+$("add").onclick = () => { remember(); results.push(column(`Result ${results.length + 1}`)); draw(); };
+$("paste").onclick = () => $("dialog").showModal();
+$("dialog").onclose = () => $("dialog").returnValue === "ok" && $("text").value.trim() && load($("text").value);
+document.ondragover = (e) => e.preventDefault();
+document.ondrop = async (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) load(await f.text()); };
+load(SAMPLE, true);
+</script>
+</body>
+</html>
