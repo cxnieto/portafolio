@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cross-Games · Demo</title>
+    <meta name="description" content="Demo de Cross-Games que corre entera en el navegador: base de datos, servidor y web." />
+    <meta name="theme-color" content="#15161c" />
+    <style>html,body{color:#f8f8f2;background:#15161c;height:100%;margin:0}body{flex-direction:column;font-family:Inter Variable,system-ui,sans-serif;display:flex}#root{flex:1;min-height:0}.demo-bar{text-align:center;background:#282a36;border-bottom:1px solid #44475a;padding:7px 16px;font-size:13px;line-height:1.4}.demo-bar a{color:#ffb86c}#demo-boot{z-index:99;text-align:center;background:#15161c;place-content:center;gap:14px;padding:24px;display:grid;position:fixed;inset:0}#demo-boot h1{margin:0;font:700 28px/1.2 Space Grotesk Variable,system-ui,sans-serif}#demo-boot p{color:#bfc3d9;max-width:44ch;margin:0 auto}#demo-status{min-height:1.5em}#demo-status:after{content:"";background:linear-gradient(90deg, #f55 calc(var(--done,.05) * 100%), #44475a 0);border-radius:4px;height:4px;margin-top:12px;display:block}.demo-note{z-index:98;box-sizing:border-box;color:#191a21;background:#f8f8f2;border-radius:12px;gap:6px;max-width:min(340px,100vw - 32px);padding:16px;display:grid;position:fixed;bottom:16px;right:16px;box-shadow:0 12px 40px #0009}.demo-note button{font:inherit;color:#fff;cursor:pointer;background:#191a21;border:0;border-radius:8px;justify-self:start;padding:6px 12px;font-weight:600}</style>
+    <script type="module" crossorigin src="./assets/index-DlwxLlre.js"></script>
+  </head>
+  <body>
+    <div class="demo-bar">Demo en tu navegador: cuentas inventadas que contestan solas. Nada se guarda. <a href="https://github.com/cxnieto/cross-games">Código</a></div>
+    <div id="root"></div>
+    <div id="demo-boot"><h1>Cross-Games</h1><p>Abriendo una base de datos dentro de esta página. La primera vez descarga unos megas.</p><p id="demo-status" role="status">Cargando…</p></div>
+  </body>
+</html>

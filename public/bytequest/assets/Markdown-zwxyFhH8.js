@@ -1,0 +1,2 @@
+import{p as e}from"./index-C14wDusV.js";import{a as t,i as n}from"./main-NMITp0Zd.js";var r=e(t()),i=n(),a=/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;function o(e){return e.split(a).map((e,t)=>e.startsWith("`")?(0,i.jsx)(`code`,{children:e.slice(1,-1)},t):e.startsWith(`**`)?(0,i.jsx)(`strong`,{children:e.slice(2,-2)},t):e.startsWith(`*`)&&e.length>2?(0,i.jsx)(`em`,{children:e.slice(1,-1)},t):(0,i.jsx)(r.Fragment,{children:e},t))}function s({text:e}){return(0,i.jsx)(`div`,{className:`md`,children:e.split(`
+`).map((e,t)=>(0,i.jsx)(`p`,{children:o(e)},t))})}export{s as t};

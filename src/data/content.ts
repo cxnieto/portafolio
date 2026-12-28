@@ -754,8 +754,8 @@ export const projects: Project[] = [
     title: "Cross-Games",
     kind: { es: "Full-stack · tiempo real", en: "Full-stack · real-time" },
     description: {
-      es: "Red social para gamers: chats y grupos, foros con votos, feed, stories de 24 h, presencia en vivo, moderación e integración con Steam.",
-      en: "Social network for gamers: chats and groups, voted forums, feed, 24-hour stories, live presence, moderation and Steam integration.",
+      es: "Red social para gamers: chats y grupos, foros con votos, feed, stories de 24 h, presencia en vivo, moderación e integración con Steam. La demo corre el servidor real, con su base de datos, dentro de tu navegador; la gente que contesta es inventada.",
+      en: "Social network for gamers: chats and groups, voted forums, feed, 24-hour stories, live presence, moderation and Steam integration. The demo runs the real server, database included, inside your browser; the people who answer are made up.",
     },
     learned: {
       es: "Arquitectura en capas (rutas → servicio → repositorio), SQL parametrizado sin ORM y migraciones idempotentes.",
@@ -763,6 +763,22 @@ export const projects: Project[] = [
     },
     tags: ["TypeScript", "Fastify", "Socket.IO", "Postgres", "React 19", "Zod"],
     repoUrl: `${GITHUB_PROFILE}/cross-games`,
+    demoUrl: "/cross-games/index.html",
+  },
+  {
+    id: "bytequest",
+    title: "ByteQuest",
+    kind: { es: "Juego educativo · Python y C++", en: "Learning game · Python and C++" },
+    description: {
+      es: "Aprende Python y C++ escribiendo código de verdad sobre un mapa de 17 mundos: 208 niveles y 556 ejercicios, desde el primer print hasta hilos y un roguelike. Reconoce los errores comunes, los explica y te los vuelve a preguntar otro día.",
+      en: "Learn Python and C++ by writing real code on a map of 17 worlds: 208 levels and 556 exercises, from the first print to threads and a roguelike. It recognizes common mistakes, explains them and asks you again another day. The game is in Spanish.",
+    },
+    learned: {
+      es: "El compilador de C++ para navegador no traía excepciones, así que construí esa parte de LLVM con el mismo compilador. Ahora cada solución del curso pasa también en la web, menos las que usan hilos.",
+      en: "The C++ compiler for browsers came without exceptions, so I built that part of LLVM with the same compiler. Now every solution of the course passes on the web too, except the ones that use threads.",
+    },
+    tags: ["TypeScript", "React 19", "WebAssembly", "Electron", "SQLite"],
+    demoUrl: "/bytequest/index.html",
   },
   {
     id: "mini-twitter-php",

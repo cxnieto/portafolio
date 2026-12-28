@@ -30,7 +30,8 @@ export const pictures: Record<string, number> = {
   "surco": 2,
   "telar": 3,
   "whytrace": 1,
-  "cross-games": 2
+  "cross-games": 2,
+  "bytequest": 2
 };
 
 export const terminals: Record<string, string> = {
