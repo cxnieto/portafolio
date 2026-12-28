@@ -7,7 +7,7 @@ export function flat(root, face) {
   const none = () => 0
   return {
     all: false, ready, settle, size: none, names: none, pick: none, view: none, drag: none, zoom: none, vehicle: none, scene: none, travel: (i, _, to) => { now[i] = to; settle(); return 400 }, riding: () => null, lookAt: none, win: none,
-    home() { board.remove() }, start(animals, at) { document.body.prepend(board); for (const a of actors) a.remove(); actors = animals.map(a => { const e = document.createElement('i'); e.innerHTML = face(a, 40); board.append(e); return e }); settle(at) },
+    home() { document.body.prepend(board); board.className = 'front' }, start(animals, at) { document.body.prepend(board); board.className = ''; for (const a of actors) a.remove(); actors = animals.map(a => { const e = document.createElement('i'); e.innerHTML = face(a, 40); board.append(e); return e }); settle(at) },
     turn(i) { actors.forEach((a, k) => a.classList.toggle('on', k === i)) }, roll: () => 500, hop(i, _, to) { now[i] = to; settle(); return 190 }, thrown(i, to) { now[i] = to; settle(); return 400 },
     cones(list) { for (const c of cones) c.remove(); cones = list.map(at => { const e = document.createElement('i'); e.className = 'cone'; [e.style.left, e.style.top] = (spots[at] ?? [0, 0]).map(x => `${x}%`); board.append(e); return e }) },
     where(i) { const r = actors[i]?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top } }
