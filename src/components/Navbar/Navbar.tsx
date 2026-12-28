@@ -3,10 +3,10 @@ import { useI18n, type UiKey } from "../../i18n/i18n";
 import styles from "./Navbar.module.css";
 
 const links: { href: string; key: UiKey }[] = [
-  { href: "#proyectos", key: "nav.projects" },
-  { href: "#juegos", key: "nav.games" },
   { href: "#neo", key: "nav.neo" },
   { href: "#pruebas", key: "nav.proof" },
+  { href: "#juegos", key: "nav.games" },
+  { href: "#proyectos", key: "nav.projects" },
   { href: "#trayectoria", key: "nav.experience" },
   { href: "#contacto", key: "nav.contact" },
 ];

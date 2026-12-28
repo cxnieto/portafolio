@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useI18n } from "../../i18n/i18n";
 import { projects } from "../../data/content";
 import { experiments } from "../../data/experiments";
-import { openProject } from "../Selector/open";
+import { openProject } from "../../open";
 import Dots from "./Dots";
 import styles from "./Evidence.module.css";
 

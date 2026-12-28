@@ -1,7 +1,8 @@
 import { useI18n } from "./i18n/i18n";
 import Navbar from "./components/Navbar/Navbar";
-import Hero from "./components/Hero/Hero";
-import Selector from "./components/Selector/Selector";
+import Dream from "./components/Dream/Dream";
+import Games from "./components/Games/Games";
+import Index from "./components/Index/Index";
 import NeoCase from "./components/NeoCase/NeoCase";
 import Evidence from "./components/Evidence/Evidence";
 import Journey from "./components/Journey/Journey";
@@ -17,10 +18,11 @@ function App() {
       </a>
       <Navbar />
       <main id="main">
-        <Hero />
-        <Selector />
+        <Dream />
         <NeoCase />
         <Evidence />
+        <Games />
+        <Index />
         <Journey />
       </main>
       <Contact />
