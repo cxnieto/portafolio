@@ -207,7 +207,7 @@ export const projects: Project[] = [
   },
   {
     id: "whytrace",
-    title: "Why?",
+    title: "whytrace",
     kind: { es: "Herramienta de desarrollo · Depuración", en: "Developer tool · Debugging" },
     description: {
       es: "Haces clic en un valor mal en la pantalla, escribes el correcto y te lleva a la línea que lo causó, desde React hasta la consulta SQL. Prueba cada posible arreglo en la página real antes de señalar a nadie.",
@@ -222,7 +222,7 @@ export const projects: Project[] = [
   },
   {
     id: "twinport",
-    title: "Old to New",
+    title: "twinport",
     kind: { es: "Herramienta de desarrollo · Migraciones", en: "Developer tool · Migrations" },
     description: {
       es: "Usa a la vez una app vieja y su versión nueva, inventa sesiones y muestra dónde responden distinto. Lo probé pasando mi Mini Twitter de PHP a Python.",
@@ -237,7 +237,7 @@ export const projects: Project[] = [
   },
   {
     id: "headroom",
-    title: "What If",
+    title: "headroom",
     kind: { es: "Herramienta de desarrollo · Rendimiento", en: "Developer tool · Performance" },
     description: {
       es: "Predice cuánto mejoraría un programa asyncio si una función fuera más rápida, antes de optimizarla. Graba una corrida y la repite en un reloj simulado.",
@@ -252,7 +252,7 @@ export const projects: Project[] = [
   },
   {
     id: "by-example",
-    title: "Show Me the Result",
+    title: "by-example",
     kind: { es: "App web · Datos", en: "Web app · Data" },
     description: {
       es: "Limpia una hoja de cálculo a partir de ejemplos: escribes cómo debe quedar una fila y encuentra la regla para las demás. Corre en el navegador, sin enviar los datos.",
@@ -415,14 +415,15 @@ export const projects: Project[] = [
     },
     tags: ["TypeScript", "Canvas", "ONNX", "PWA"],
     repoUrl: `${GITHUB_PROFILE}/lienzo`,
+    demoUrl: "https://cxnieto.github.io/lienzo/",
   },
   {
     id: "surco",
     title: "Surco",
     kind: { es: "App web · Música sin anuncios", en: "Web app · Music without ads" },
     description: {
-      es: "Un reproductor que escucha tus canciones y dibuja un mapa donde las que suenan parecido quedan cerca: trazas una línea y sale una lista. También trae música libre, radio y podcasts, sin anuncios.",
-      en: "A player that listens to your songs and draws a map where the ones that sound alike end up close: draw a line and it becomes a playlist. It also has free music, radio and podcasts, without ads.",
+      es: "Un reproductor que escucha tus canciones y dibuja un mapa donde las que suenan parecido quedan cerca: trazas una línea y sale una lista. También trae doce canciones originales, música libre, radio y podcasts, sin anuncios.",
+      en: "A player that listens to your songs and draws a map where the ones that sound alike end up close: draw a line and it becomes a playlist. It also has twelve original songs, free music, radio and podcasts, without ads.",
     },
     learned: {
       es: "Un detector de tempo suele acertar el doble o la mitad: 38 de 48 exactos, y 47 si eso cuenta. Se midió con canciones generadas, no con música real.",
@@ -430,18 +431,49 @@ export const projects: Project[] = [
     },
     tags: ["TypeScript", "Web Audio", "DSP", "PWA"],
     repoUrl: `${GITHUB_PROFILE}/surco`,
+    demoUrl: "https://cxnieto.github.io/surco/",
+  },
+  {
+    id: "legible",
+    title: "legible",
+    kind: { es: "Librería · Lectura de escaneos", en: "Library · Reading scans" },
+    description: {
+      es: "Saca el texto de fotocopias y fotos de documentos impresos, en español e inglés, sin mandarlos a ninguna nube. Endereza la hoja, ordena los renglones y conserva las tildes. La usan contract-diff, study-tutor, invoice-lens y Criba. No lee letra a mano.",
+      en: "Takes the text out of photocopies and photos of printed documents, in Spanish and English, without sending them to any cloud. It straightens the sheet, orders the lines and keeps the accents. contract-diff, study-tutor, invoice-lens and Criba use it. It does not read handwriting.",
+    },
+    learned: {
+      es: "Reconocer letras es la mitad del trabajo; la otra es el orden y el giro de la hoja. En 70 páginas que generé falló en el 0.31% de las letras, contra 13.22% de Tesseract y 21.22% de RapidOCR sin ajustar. Falta medirlo con papeles reales.",
+      en: "Recognizing letters is half of the work; the other half is the order and the angle of the sheet. On 70 pages that I generated it got 0.31% of the letters wrong, against 13.22% for Tesseract and 21.22% for RapidOCR as they come. It is still to be measured on real paper.",
+    },
+    tags: ["Python", "OCR", "ONNX", "NumPy"],
+    repoUrl: `${GITHUB_PROFILE}/legible`,
+  },
+  {
+    id: "llavero",
+    title: "Llavero",
+    kind: { es: "App de escritorio · Llaves y contraseñas", en: "Desktop app · Keys and passwords" },
+    description: {
+      es: "Un solo lugar cifrado para claves de API, contraseñas y códigos de 6 dígitos. Busca en la PC las claves que quedaron sueltas en archivos y se puede abrir con la huella del celular. Es un proyecto propio sin auditoría externa.",
+      en: "One encrypted place for API keys, passwords and 6-digit codes. It looks across the PC for keys left lying in files, and it can be opened with the fingerprint of the phone. It is my own project, with no outside audit.",
+    },
+    learned: {
+      es: "En seguridad, lo que más pesa es decir los límites: se probó con un celular simulado, así que nadie debería guardar ahí su única copia.",
+      en: "In security, saying the limits matters most: it was tested with a simulated phone, so nobody should keep their only copy there.",
+    },
+    tags: ["Electron", "JavaScript", "Cryptography", "WebAuthn"],
+    repoUrl: `${GITHUB_PROFILE}/llavero`,
   },
   {
     id: "criba",
     title: "Criba",
     kind: { es: "App local · Limpieza de nubes", en: "Local app · Cloud cleanup" },
     description: {
-      es: "Encuentra copias, carpetas repetidas, fotos parecidas y basura entre tu PC, OneDrive, Google Drive y las cuentas de tu familia. Tú marcas y todo va a la papelera. Todavía no se ha probado con cuentas reales.",
-      en: "Finds copies, repeated folders, similar photos and junk across your PC, OneDrive, Google Drive and the accounts of your family. You mark, and everything goes to the trash. Not tried on real accounts yet.",
+      es: "Encuentra copias, versiones viejas, fotos parecidas y basura entre tu PC, OneDrive, Google Drive y las cuentas de tu familia. Abre los documentos y dice qué cambió entre uno y otro. Tú marcas y todo va a la papelera. Todavía no se ha probado con cuentas reales.",
+      en: "Finds copies, old versions, similar photos and junk across your PC, OneDrive, Google Drive and the accounts of your family. It opens the documents and says what changed between them. You mark, and everything goes to the trash. Not tried on real accounts yet.",
     },
     learned: {
-      es: "Para borrar no basta con lo que se vio al revisar: justo antes de mover, vuelve a leer el archivo y comprueba que queda otra copia.",
-      en: "To delete, what was seen during the scan is not enough: right before moving, it reads the file again and checks that another copy stays.",
+      es: "Para borrar no basta con lo que se vio al revisar: justo antes de mover, vuelve a leer el archivo y comprueba que queda otra copia. En 460 revisiones simuladas, 290 con la conexión fallando, nunca se perdió la última.",
+      en: "To delete, what was seen during the scan is not enough: right before moving, it reads the file again and checks that another copy stays. In 460 simulated cleanups, 290 of them with a failing connection, the last copy was never lost.",
     },
     tags: ["Python", "rclone", "SQLite", "Perceptual hash"],
     repoUrl: `${GITHUB_PROFILE}/criba`,
@@ -511,8 +543,8 @@ export const projects: Project[] = [
     title: "contract-diff",
     kind: { es: "IA aplicada · Documentos legales", en: "Applied AI · Legal documents" },
     description: {
-      es: "Compara dos versiones de un contrato cláusula por cláusula y marca lo que importa: montos, plazos, fechas, quién debe hacer qué y montos en letras que no coinciden con los números. Un modelo local resume y cada línea se comprueba.",
-      en: "Compares two versions of a contract clause by clause and flags what matters: amounts, deadlines, dates, who must do what, and amounts in words that disagree with the digits. A local model summarizes and every line is checked.",
+      es: "Compara dos versiones de un contrato cláusula por cláusula, aunque estén en papel escaneado, y marca lo que importa: montos, plazos, fechas, quién debe hacer qué y montos en letras que no coinciden con los números. Un modelo local resume y cada línea se comprueba.",
+      en: "Compares two versions of a contract clause by clause, even on scanned paper, and flags what matters: amounts, deadlines, dates, who must do what, and amounts in words that disagree with the digits. A local model summarizes and every line is checked.",
     },
     learned: {
       es: "Un modelo pequeño escribe resúmenes que suenan bien y ponen el cambio en la cláusula equivocada. Mi control descartó 44 de 62 líneas del modelo de 1.5B y 1 de 24 del de 7B.",
@@ -541,8 +573,8 @@ export const projects: Project[] = [
     title: "study-tutor",
     kind: { es: "App local · Estudio", en: "Local app · Study" },
     description: {
-      es: "Convierte los PDF de una materia en guía, tarjetas con su página y un repaso diario con repetición espaciada. Corre en tu computadora, sin cuenta y sin internet.",
-      en: "Turns the PDFs of a course into a guide, cards with their page and a daily review with spaced repetition. It runs on your computer, without an account and without internet.",
+      es: "Convierte los PDF, las fotos y las fotocopias de una materia en guía, tarjetas con su página y un repaso diario con repetición espaciada. Corre en tu computadora, sin cuenta y sin internet.",
+      en: "Turns the PDFs, photos and photocopies of a course into a guide, cards with their page and a daily review with spaced repetition. It runs on your computer, without an account and without internet.",
     },
     learned: {
       es: "Leer las respuestas del modelo, no solo contarlas: una tarjeta falsa pasó mi control de citas porque usaba las mismas palabras al revés. Ahora siempre se ve la frase original.",
@@ -616,8 +648,8 @@ export const projects: Project[] = [
     title: "invoice-lens",
     kind: { es: "IA aplicada · Documentos", en: "Applied AI · Documents" },
     description: {
-      es: "Lee facturas en PDF de Panamá y las convierte en datos validados: ITBMS, RUC, sumas y duplicados. Primero reglas, luego un modelo opcional, y lo que no se puede comprobar va a una página de revisión.",
-      en: "Reads PDF invoices from Panama into validated data: ITBMS, RUC, sums and duplicates. Rules first, then an optional model, and what can't be proved goes to a review page.",
+      es: "Lee facturas de Panamá, en PDF o escaneadas, y las convierte en datos validados: ITBMS, RUC, sumas y duplicados. Primero reglas, luego un modelo opcional, y lo que no se puede comprobar va a una página de revisión.",
+      en: "Reads invoices from Panama, as PDF or scans, into validated data: ITBMS, RUC, sums and duplicates. Rules first, then an optional model, and what can't be proved goes to a review page.",
     },
     learned: {
       es: "Lo importante no es leer todo, sino no aprobar algo mal. En 240 facturas sintéticas, las 80 que las reglas no entendieron fueron a revisión y ninguna se aprobó con error.",

@@ -36,7 +36,7 @@ export const families: Family[] = [
       es: "Apps para usar todos los días y herramientas para quien programa.",
       en: "Apps for every day, and tools for people who write code.",
     },
-    projects: ["will-it-break", "neveroffline", "whytrace", "twinport", "headroom", "by-example", "dress-rehearsal", "fix-this-page", "samemachine", "run-anything", "code-atlas", "unity-lens", "telar", "lienzo", "surco", "criba", "ganga", "cross-games", "mini-twitter-php"],
+    projects: ["will-it-break", "neveroffline", "whytrace", "twinport", "headroom", "by-example", "dress-rehearsal", "fix-this-page", "samemachine", "run-anything", "code-atlas", "unity-lens", "telar", "lienzo", "surco", "criba", "legible", "ganga", "llavero", "cross-games", "mini-twitter-php"],
   },
   {
     id: "arcade",
@@ -60,6 +60,9 @@ export const bridges: { from: string; to: string; how: L }[] = [
   { from: "unity-lens", to: "smorcery", how: { es: "revisó", en: "reviewed" } },
   { from: "grounded-npc", to: "moplight", how: { es: "usa el restaurante de", en: "uses the diner from" } },
   { from: "nodo", to: "telar", how: { es: "instala", en: "installs" } },
+  { from: "legible", to: "contract-diff", how: { es: "lee los escaneos de", en: "reads the scans of" } },
+  { from: "legible", to: "invoice-lens", how: { es: "lee los escaneos de", en: "reads the scans of" } },
+  { from: "legible", to: "study-tutor", how: { es: "lee las fotocopias de", en: "reads the photocopies of" } },
   { from: "mallow-mogul", to: "boomasaur", how: { es: "fue la base de", en: "was the base for" } },
 ];
 

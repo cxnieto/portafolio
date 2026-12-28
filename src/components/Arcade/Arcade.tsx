@@ -40,11 +40,9 @@ function Arcade() {
           <a className="btn" href={game.play ?? `${gameRepo(game)}/releases/latest`} target="_blank" rel="noopener noreferrer">
             {t(game.play ? "arcade.play" : "arcade.get")}
           </a>
-          {!game.play && (
-            <a className="btn btnGhost" href={gameRepo(game)} target="_blank" rel="noopener noreferrer">
-              {t("projects.code")}
-            </a>
-          )}
+          <a className="btn btnGhost" href={gameRepo(game)} target="_blank" rel="noopener noreferrer">
+            {t("projects.code")}
+          </a>
           <button type="button" className="btn btnGhost" onClick={() => setShot((shot % game.shots) + 1)}>
             {t("arcade.more")} ({shot}/{game.shots})
           </button>

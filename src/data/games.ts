@@ -7,7 +7,7 @@ export interface Game {
   line: L;
   origin: L;
   shots: number;
-  /** Set when it runs in the browser and has no repo of its own. */
+  /** Its address, when it runs in the browser. */
   play?: string;
 }
 
@@ -52,6 +52,6 @@ export const games: Game[] = [
     origin: { es: "Viene de ¡Voy Tarde!, un juego de mesa impreso que hice con Josef Tercero-Davis.", en: "It comes from ¡Voy Tarde!, a printed board game I made with Josef Tercero-Davis." } },
 ];
 
-export const gameRepo = (g: Game) => `${GITHUB_PROFILE}/${g.title}`;
+export const gameRepo = (g: Game) => `${GITHUB_PROFILE}/${g.play ? g.id : g.title}`;
 export const gameShot = (g: Game, n: number) => `/games/${g.id}-${n}.webp`;
 export const gameThumb = (g: Game) => `/games/${g.id}-thumb.webp`;
