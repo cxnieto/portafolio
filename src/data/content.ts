@@ -468,7 +468,7 @@ export const projects: Project[] = [
     title: "Criba",
     kind: { es: "App local · Limpieza de nubes", en: "Local app · Cloud cleanup" },
     description: {
-      es: "Encuentra copias, versiones viejas, fotos parecidas y basura entre tu PC, OneDrive, Google Drive y las cuentas de tu familia. Abre los documentos y dice qué cambió entre uno y otro. Tú marcas y todo va a la papelera. Todavía no se ha probado con cuentas reales.",
+      es: "Encuentra duplicados, versiones viejas, fotos parecidas y basura entre tu PC, OneDrive, Google Drive y las cuentas de tu familia. Abre los documentos y dice qué cambió entre uno y otro. Tú marcas y todo va a la papelera. Todavía no se ha probado con cuentas reales.",
       en: "Finds copies, old versions, similar photos and junk across your PC, OneDrive, Google Drive and the accounts of your family. It opens the documents and says what changed between them. You mark, and everything goes to the trash. Not tried on real accounts yet.",
     },
     learned: {
