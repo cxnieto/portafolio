@@ -74,7 +74,7 @@ function Index() {
   const root = useRef<HTMLElement>(null), pane = useRef<HTMLDivElement>(null);
 
   const found = useMemo(() => {
-    const w = plain(words).split(/\s+/).filter(Boolean);
+    const w = plain(words).split(/\s+/).map((x) => (x.length > 4 ? x.replace(/e?s$/, "") : x)).filter(Boolean);
     return sorted.filter((i) => (family === "all" || i.family === family) && w.every((x) => plain([i.title, i.kind.es, i.kind.en, i.text.es, i.text.en, ...i.tags].join(" ")).includes(x)));
   }, [words, family]);
 
