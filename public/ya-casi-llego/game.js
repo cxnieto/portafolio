@@ -9,7 +9,8 @@ const $ = s => document.querySelector(s), root = $('#app'), dialog = $('#dialog'
 const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(`ycl-${k}`); localStorage.setItem(`ycl-${k}`, v) } catch { return null } }
 let lang = keep('lang') ?? (navigator.language.startsWith('es') ? 'es' : 'en'), t = languages[lang]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = new URLSearchParams(location.search).has('fast')
-const wait = ms => new Promise(r => setTimeout(r, fast ? 5 : ms))
+let quick = keep('quick') === '1', pace = 1
+const wait = ms => new Promise(r => setTimeout(r, fast ? 5 : ms / pace))
 tune.quiet = keep('quiet') === '1'; tune.silent = keep('music') === '0'
 
 function el(tag, props = {}, ...kids) {
@@ -37,9 +38,11 @@ function home() {
   leave?.(); leave = null; g = null; document.body.className = 'start'
   const name = el('input', { value: keep('name') ?? '', maxlength: '14', autocomplete: 'nickname', oninput: () => keep('name', name.value) })
   let pick = Number(keep('animal') ?? 0)
+  const old = halfway()
   const faces = el('div', { class: 'faces', role: 'group', 'aria-label': t.who }, animals.map((a, i) => button('', () => { pick = i; keep('animal', i); sounds.hop(); stage?.pick(i); for (const b of faces.children) b.setAttribute('aria-pressed', String(b === faces.children[i])) }, '', { 'aria-label': t.animals[i], 'aria-pressed': String(i === pick), title: t.animals[i], html: face(i, 62) })))
   const who = () => ({ name: name.value.trim() || t.animals[pick].split(',')[0].split(' the ')[0], animal: pick })
   root.replaceChildren(el('main', { class: 'home' }, title(), el('div', { class: 'menu' }, el('p', { class: 'lead' }, t.lead), el('div', { class: 'who' }, el('label', {}, t.name, name), faces),
+    old && button(`${t.resume} (${old.real.players.map(p => `${p.name} ${p.pos}`).join(', ')})`, () => { sounds.tap(); local(old.players, old.seats, old.real) }, 'resume'),
     el('div', { class: 'ways' }, [[t.bots, t.botsText, () => versus(who())], [t.online, t.onlineText, () => rooms(who())], [t.same, t.sameText, () => sameScreen(who())]].map(([a, b, f], i) => el('button', { type: 'button', class: `way way${i}`, onclick: () => { sounds.tap(); f() } }, el('b', {}, a), el('span', {}, b)))),
     el('p', { class: 'small' }, button(t.rules, howTo, 'link'), button(t.lang, () => { lang = lang === 'es' ? 'en' : 'es'; keep('lang', lang); t = languages[lang]; home() }, 'link')), el('p', { class: 'small' }, t.credits))))
   room(); stage?.home(pick); music(false)
@@ -53,17 +56,17 @@ function howTo() {
 }
 const others = (list, n) => { const free = animals.map((_, i) => i).filter(i => !list.some(p => p.animal === i)); return Array.from({ length: n }, (_, i) => ({ name: t.animals[free[i]].split(',')[0].split(' the ')[0], animal: free[i], bot: true })) }
 
-function local(players, seats) {
-  let real = newGame(players, (crypto.getRandomValues(new Int32Array(1))[0] | 1))
+function local(players, seats, saved) {
+  let real = saved ?? newGame(players, (crypto.getRandomValues(new Int32Array(1))[0] | 1))
   mine = seats; shown = null; again = () => local(players, seats)
   let alive = true
   leave = () => { alive = false }
-  const show = () => play(view(real, seat() ?? mine[0]))
+  const show = () => { keep('game', real.winner === null ? JSON.stringify({ players, seats, real: { ...real, events: [] } }) : ''); play(view(real, seat() ?? mine[0])) }
   const loop = async () => {
     while (alive && real.winner === null) {
       await idle(); const w = waiting(real)
       if (!alive || !real.players[w].bot) return
-      await wait(650); if (!alive) return
+      await wait(420); if (!alive) return
       real = act(real, w, think(real, w)); show()
     }
   }
@@ -72,6 +75,8 @@ function local(players, seats) {
   table(); show(); void loop()
 }
 let reshow = () => {}
+/** The game of this computer that was left halfway, if there is one. */
+function halfway() { try { const x = JSON.parse(keep('game') || 'null'); return x?.real?.players?.length === x?.players?.length && x.real.winner === null && x.real.step > 0 ? x : null } catch { return null } }
 const versus = me => local([me, ...others([me], 3)], [0])
 function sameScreen(me) {
   const names = [me]
@@ -138,7 +143,7 @@ const wide = () => innerWidth > innerHeight && innerWidth > 900
 /** Tells the camera which part of the window is free. */
 function room() {
   const start = document.body.className === 'start', b = root.querySelector('.menu')?.getBoundingClientRect()
-  stage?.size(innerWidth, innerHeight, start ? (wide() ? { right: b ? innerWidth - b.left : 0, top: 120 } : { bottom: b ? max(0, innerHeight - b.top) : 0, top: 90 }) : wide() ? { left: 230, bottom: 150, top: 40 } : { top: 110, bottom: 250 })
+  stage?.size(innerWidth, innerHeight, start ? (wide() ? { right: b ? innerWidth - b.left : 0, top: 120 } : { bottom: b ? max(0, innerHeight - b.top) : 0, top: 90 }) : wide() ? { left: 230, bottom: 226, top: 40 } : { top: 110, bottom: 250 })
 }
 const { max, min } = Math
 addEventListener('resize', () => room())
@@ -146,7 +151,7 @@ async function raise() {
   try { await Promise.all(['800 40px Baloo', '400 40px Shrikhand'].map(f => document.fonts.load(f))) } catch { /* the letters of the system will do */ }
   try {
     if (new URLSearchParams(location.search).has('flat')) throw new Error('asked for the flat board')
-    const m = await import('./stage.js'); drawSign = m.sign
+    const m = await import('./stage.js'); drawSign = m.sign; await m.load('models.glb')
     stage = m.createStage(canvas, { calm, still: fast }); stage.sound = (name, n) => sounds[name]?.(n); stage.run()
   } catch (e) { console.info(`Flat board: ${e.message}`); canvas.remove(); stage = flat(root, face) }
   room(); stage.names(t.places); document.body.dataset.ready = '1'
@@ -155,6 +160,7 @@ async function raise() {
 const title = () => el('h1', { 'aria-label': t.title }, t.title.split(' ').map((w, i) => el('span', { style: `--i:${i}`, 'aria-hidden': 'true', 'data-w': w }, w)))
 
 // The table
+let tally = []
 let queue = Promise.resolve(), last = null, had = [], turnOf = null, tipped = null
 const idle = () => queue
 function play(v) { queue = queue.then(() => tell(v)).catch(e => console.error(e)) }
@@ -162,7 +168,7 @@ const toggle = (label, get, set) => button(label, e => { set(!get()); e.currentT
 function table() {
   document.body.className = 'playing'; g = null; line = []; picking = null; last = null; had = []; turnOf = null; tipped = null
   root.replaceChildren(el('div', { class: 'table' }, el('header', { class: 'bar' }, el('b', { class: 'logo' }, t.title), el('span', { class: 'gap' }),
-    toggle(t.map, () => !!stage?.all, on => stage?.view(on)), toggle(t.music, () => !tune.silent, on => { tune.silent = !on; keep('music', on ? '1' : '0'); music(on) }), toggle(t.mute, () => !tune.quiet, on => { tune.quiet = !on; keep('quiet', on ? '0' : '1') }), button(t.rules, howTo, 'chip'), button(t.menu, home, 'chip')),
+    toggle(t.quick, () => quick, on => { quick = on; keep('quick', on ? '1' : '0') }), toggle(t.map, () => !!stage?.all, on => stage?.view(on)), toggle(t.music, () => !tune.silent, on => { tune.silent = !on; keep('music', on ? '1' : '0'); music(on) }), toggle(t.mute, () => !tune.quiet, on => { tune.quiet = !on; keep('quiet', on ? '0' : '1') }), button(t.help, howTo, 'chip'), button(t.menu, home, 'chip')),
     el('ul', { id: 'players' }), el('ol', { id: 'log', 'aria-live': 'polite' }), el('div', { id: 'air', 'aria-hidden': 'true' }), el('section', { id: 'mine' })), el('div', { id: 'veil', hidden: true }))
   room(); stage?.names(t.places); music(true)
 }
@@ -186,7 +192,8 @@ async function tell(v) {
   const first = !g, at = (g ?? v).players.map(p => p.pos), S = fast ? null : stage
   if (g?.ask) last = g.ask.card
   g = v
-  if (first) { stage?.start(v.players.map(p => p.animal), at); side(); hand(true); await wait(calm ? 300 : 1500) }
+  pace = (quick ? 2 : 1) * (mine.length === 1 && v.events?.length && !mine.includes(v.events[0].who) ? 1.45 : 1); if (stage) stage.pace = pace
+  if (first) { tally = v.players.map(() => ({ cards: 0, hits: 0, skips: 0 })); stage?.start(v.players.map(p => p.animal), at); side(); hand(true); await wait(calm ? 300 : 1500) }
   side(); hand(true)
   let before = null
   for (const e of inOrder(v.events ?? [])) {
@@ -194,6 +201,8 @@ async function tell(v) {
     const i = e.who, c = e.card ? t.cards[e.card][0] : e.cards?.map(x => t.cards[x][0]).join(', '), words = t.events[e.what]?.(nameOf(i), e, c, e.target === undefined ? null : nameOf(e.target))
     const act = async (name, sound) => { if (sound) sounds[sound](); await wait(S?.scene(name, i) ?? 150) }
     if (words) log(words, RED.includes(e.what))
+    if (e.what === 'card') tally[i].cards++; else if (e.what === 'skip') tally[i].skips++; else if (['firulais', 'placed'].includes(e.what) || (e.what === 'lost' && e.cards.length)) tally[i].hits++
+    if (e.what !== 'cash') lesson(e.what, i)
     switch (e.what) {
       case 'roll': case 'gas': case 'zebra':
         if (e.what !== 'roll') await act(e.what, 'good')
@@ -246,6 +255,9 @@ async function tell(v) {
   turnOf = w
   if (v.winner !== null) { stage?.win(v.winner); music(false); sounds.win(); shout(v.winner, '99', 'n'); await wait(calm ? 800 : 4600); if ($('#log')) finish() }
 }
+/** The first times you fall on a square, its sign explains itself. */
+const lesson = (kind, i) => { if (fast || !mine.includes(i) || !t.squares[kind] || (taught[kind] = (taught[kind] ?? 0) + 1) > 2) return; const e = el('div', { class: 'lesson' }, drawSign?.(kind, 128), el('span', {}, t.squares[kind])); $('.lesson')?.remove(); $('#air').append(e); setTimeout(() => e.remove(), 3400) }
+const taught = {}
 const showDie = n => { const d = $('#die'); if (d) { d.innerHTML = dice(n); if (!calm) d.animate([{ scale: 1.5, rotate: '-20deg' }, { scale: 1, rotate: '0deg' }], { duration: 420, easing: 'cubic-bezier(.2,1.8,.4,1)' }) } }
 function banner(words) { if (fast) return; const e = el('div', { class: 'ribbon' }, el('b', {}, words)); $('#air').append(e); setTimeout(() => e.remove(), 1500) }
 /** The card goes from whoever plays it to the middle, turns around, and flies to whoever it hits. */
@@ -263,9 +275,9 @@ async function showCard(e) {
 }
 
 function side() {
-  const w = waiting(g), order = g.players.map((_, i) => i).sort((a, b) => g.players[b].pos - g.players[a].pos)
+  const w = waiting(g), rank = i => 1 + g.players.filter(p => p.pos > g.players[i].pos).length
   const old = [...$('#players').children].map(x => x.className.includes('on'))
-  $('#players').replaceChildren(...g.players.map((p, i) => el('li', { class: `${w === i ? 'on' : ''}${old[i] || w !== i ? '' : ' fresh'}`, style: `--c:${animals[p.animal].color};--p:${p.pos / GOAL}` }, el('span', { class: 'mug', html: face(p.animal, 58) }), el('div', {}, el('b', {}, p.name), el('small', {}, [t.square(p.pos), t.count(p.count ?? p.hand.length), p.skip > 0 && t.skips, p.less > 0 && t.less, p.dry > 0 && t.dry, p.away && t.bot].filter(Boolean).join(', '))), el('em', { 'aria-hidden': 'true' }, order.indexOf(i) + 1), el('span', { class: 'way-bar', 'aria-hidden': 'true' }))))
+  $('#players').replaceChildren(...g.players.map((p, i) => el('li', { class: `${w === i ? 'on' : ''}${old[i] || w !== i ? '' : ' fresh'}`, style: `--c:${animals[p.animal].color};--p:${p.pos / GOAL}` }, el('span', { class: 'mug', html: face(p.animal, 58) }), el('div', {}, el('b', {}, p.name), el('small', {}, [t.square(p.pos), t.count(p.count ?? p.hand.length), p.skip > 0 && t.skips, p.less > 0 && t.less, p.dry > 0 && t.dry, p.away && t.bot].filter(Boolean).join(', '))), el('em', { 'aria-hidden': 'true' }, rank(i)), el('span', { class: 'way-bar', 'aria-hidden': 'true' }))))
 }
 function card(id, on, dead, i = 0) {
   const [name, text, quote] = t.cards[id]
@@ -301,6 +313,6 @@ function veil() {
 }
 function finish() {
   const i = g.winner, me = mine.length === 1 && mine[0] === i, order = g.players.map((p, k) => [k, p.pos]).sort((a, b) => b[1] - a[1])
-  open(me ? t.youWin : t.win(nameOf(i)), el('div', { class: 'end' }, el('ol', { class: 'podium' }, order.map(([k, pos], n) => el('li', { style: `--c:${animals[g.players[k].animal].color};--n:${n}` }, el('span', { html: face(g.players[k].animal, n ? 74 : 118) }), el('b', {}, nameOf(k)), el('small', {}, t.square(pos))))), el('p', {}, t.winText)), el('p', { class: 'row' }, again && button(t.again, () => { dialog.close(); again() }, 'big'), button(t.menu, () => { dialog.close(); home() })))
+  open(me ? t.youWin : t.win(nameOf(i)), el('div', { class: 'end' }, el('ol', { class: 'podium' }, order.map(([k, pos], n) => el('li', { style: `--c:${animals[g.players[k].animal].color};--n:${n}` }, el('span', { html: face(g.players[k].animal, n ? 74 : 118) }), el('b', {}, nameOf(k)), el('small', {}, t.square(pos)), el('small', { class: 'tally' }, t.tally(tally[k]))))), el('p', {}, t.winText)), el('p', { class: 'row' }, again && button(t.again, () => { dialog.close(); again() }, 'big'), button(t.menu, () => { dialog.close(); home() })))
 }
 home(); void raise()
