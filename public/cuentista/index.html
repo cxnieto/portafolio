@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentista</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%238c1c3c'/><path d='M8 9h16M8 16h16M8 23h7' stroke='%23fff' stroke-width='3' stroke-linecap='round'/></svg>">
+<style>
+  :root { --ink: #1c2b2a; --back: #dfe6e1; --soft: #4d5f5b; --red: #8c1c3c; --line: #c2cec7; --book: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font: 17px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--back); }
+  * { box-sizing: border-box; margin: 0; } body { max-width: 1140px; margin: 0 auto; padding: 28px 24px 56px; } button, textarea, input { font: inherit; color: inherit; } button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; } :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+  header { display: flex; align-items: start; justify-content: space-between; gap: 20px; margin-bottom: 24px; } h1 { font: 600 clamp(30px, 4.6vw, 48px)/1.05 var(--book); letter-spacing: -.02em; } header p { max-width: 62ch; margin-top: 10px; color: var(--soft); }
+  .link { border: 0; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 36px; align-items: start; grid-template-areas: "page side" "tools side"; }
+  #page { grid-area: page; background: #fff; padding: clamp(24px, 5vw, 56px); min-height: 400px; font: 23px/1.6 var(--book); white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 7px 7px 0 var(--line); } #page.empty { color: var(--soft); }
+  #page span { cursor: pointer; border-radius: 3px; } #page span:hover { background: #f1dbe2; } #page .you { color: var(--red); cursor: default; background: none; } #page .here, #page .here:hover { background: var(--red); color: #fff; }
+  .tools { grid-area: tools; padding-top: 26px; display: grid; gap: 14px; } .tools label { font-weight: 600; } textarea { display: block; width: 100%; margin-top: 6px; padding: 11px 13px; border: 2px solid var(--soft); border-radius: 6px; background: #fff; font: 19px/1.4 var(--book); font-weight: 400; resize: vertical; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; } .main { border: 0; border-radius: 6px; background: var(--red); color: #fff; font-weight: 700; padding: 12px 24px; min-width: 130px; } #state { color: var(--soft); }
+  aside { grid-area: side; position: sticky; top: 20px; } h2 { font: 600 23px/1.2 var(--book); } aside > p { color: var(--soft); font-size: 16px; margin: 6px 0 14px; min-height: 48px; } ol { list-style: none; padding: 0; min-height: 296px; }
+  ol button { position: relative; display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 10px; border: 0; background: none; text-align: left; font-size: 17px; border-bottom: 1px solid var(--line); isolation: isolate; } ol button::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: calc(var(--part) * 1%); background: #c3d3ca; } ol button:enabled:hover { text-decoration: underline; } ol button b { font-weight: 400; font-family: var(--book); font-size: 19px; white-space: pre; } ol .was b { font-weight: 700; color: var(--red); } ol i { font-style: normal; font-variant-numeric: tabular-nums; } ol button:disabled { opacity: 1; }
+  .heat { margin-top: 24px; font-weight: 600; display: block; } .heat input { width: 100%; margin: 10px 0 0; accent-color: var(--red); } .heat span { display: flex; justify-content: space-between; font-weight: 400; color: var(--soft); font-size: 16px; }
+  footer { margin-top: 36px; max-width: 74ch; color: var(--soft); font-size: 16px; } footer a { color: var(--red); }
+  @media (max-width: 860px) { body { padding: 20px 18px 40px; } .desk { grid-template: "page" "tools" "side" / minmax(0, 1fr); gap: 0; } #page { min-height: 230px; font-size: 21px; } aside { position: static; margin-top: 30px; } ol, aside > p { min-height: 0; } }
+</style>
+</head>
+<body>
+<header><div><h1 data-t="title"></h1><p data-t="lead"></p></div><button class="link" id="lang" type="button"></button></header>
+<div class="desk">
+  <div id="page" class="empty" lang="es"></div>
+  <form class="tools" id="form"><label><span data-t="begin"></span><textarea id="begin" rows="2" maxlength="300" lang="es"></textarea></label>
+    <div class="row"><button class="main" id="go"></button><button class="link" id="more" type="button" data-t="more" hidden></button><button class="link" id="other" type="button" data-t="other"></button><span id="state" role="status"></span></div></form>
+  <aside><h2 data-t="odds"></h2><p id="hint"></p><ol id="options"></ol>
+    <label class="heat"><span style="color:inherit;font-weight:600;font-size:17px" data-t="heat"></span><input id="heat" type="range" min="0.3" max="1.3" step="0.1" value="0.8"><span><span data-t="cold"></span><span data-t="hot"></span></span></label></aside>
+</div>
+<footer data-html="about"></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

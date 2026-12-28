@@ -204,6 +204,7 @@ export const projects: Project[] = [
     },
     tags: ["JavaScript", "Service Worker", "IndexedDB", "SQLite", "Playwright"],
     repoUrl: `${GITHUB_PROFILE}/neveroffline`,
+    demoUrl: "/neveroffline/index.html",
   },
   {
     id: "whytrace",
@@ -370,6 +371,7 @@ export const projects: Project[] = [
     },
     tags: ["PyTorch", "Transformer", "Tokenizer", "GGUF", "C++"],
     repoUrl: `${GITHUB_PROFILE}/cuentista`,
+    demoUrl: "/cuentista/index.html",
   },
   {
     id: "dreamcart",
@@ -795,6 +797,7 @@ export const projects: Project[] = [
     },
     tags: ["PHP 8", "PDO", "MySQL", "JavaScript"],
     repoUrl: `${GITHUB_PROFILE}/mini-twitter-php`,
+    demoUrl: "/mini-twitter/index.html",
   },
   {
     id: "mallow-mogul",

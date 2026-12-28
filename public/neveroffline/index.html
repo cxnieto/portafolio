@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Never Offline</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d5c42'/><path d='M5 16h8M19 16h8' stroke='%23ffd35c' stroke-width='4' stroke-linecap='round'/></svg>">
+<script src="neveroffline-client.js" data-worker="worker.js" data-badge="off" defer></script>
+<style>
+  :root { --ink: #10261d; --back: #cfe0d6; --card: #fff; --green: #1d5c42; --soft: #43594f; --wait: #ffd35c; --bad: #a8321f; font: 17px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--back); }
+  * { box-sizing: border-box; margin: 0; } body { max-width: 1120px; margin: 0 auto; padding: 30px 22px 60px; }
+  h1 { font-size: clamp(28px, 4.4vw, 46px); line-height: 1.05; letter-spacing: -.03em; max-width: 20ch; text-wrap: balance; } .top { display: flex; justify-content: space-between; gap: 20px; align-items: start; } .lead { max-width: 60ch; margin: 14px 0 26px; color: var(--soft); }
+  button, input { font: inherit; color: inherit; } button { cursor: pointer; } :focus-visible { outline: 3px solid #0b63a5; outline-offset: 2px; }
+  .link { border: 0; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  form input { height: 46px; } form button { height: 46px; } .world { display: grid; grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr); align-items: stretch; } .side { background: var(--card); border-radius: 16px; padding: 22px; min-height: 420px; } h2 { font-size: 20px; line-height: 1.25; } .side > p { color: var(--soft); font-size: 15px; min-height: 46px; margin: 4px 0 16px; }
+  form { display: grid; grid-template-columns: minmax(0, 1fr) 84px auto; gap: 8px; align-items: end; margin-bottom: 14px; } label { font-size: 15px; } form input { width: 100%; padding: 9px 11px; border: 2px solid #9db3a8; border-radius: 8px; background: #fff; } form button { padding: 11px 16px; border: 0; border-radius: 8px; background: var(--green); color: #fff; font-weight: 700; }
+  ul { list-style: none; padding: 0; } li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; padding: 9px 0; border-top: 1px solid #d5e0da; } li span { overflow-wrap: anywhere; } li b { font-variant-numeric: tabular-nums; } li small { font-size: 14px; padding: 1px 9px; border-radius: 5px; background: #d9eadf; align-self: center; } li.waiting small { background: var(--wait); } li.twin { color: var(--bad); font-weight: 650; } li.twin small { background: #f7d6cf; } .none { color: var(--soft); }
+  .line { display: flex; flex-direction: column; justify-content: center; gap: 9px; position: relative; padding: 0 14px; } .wire { height: 74px; display: block; width: calc(100% + 28px); margin: 0 -14px; overflow: visible; }
+  .line button { text-align: left; padding: 10px 13px; border: 2px solid transparent; border-radius: 10px; background: #e6f0ea; line-height: 1.3; } .line button[aria-pressed=true] { border-color: var(--green); background: #fff; font-weight: 650; }
+  .wire path { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; } .off .wire path { stroke: var(--bad); } .half .wire path + path { stroke: var(--bad); }
+  #said { min-height: 84px; margin-top: 20px; padding: 16px 20px; border-radius: 14px; background: var(--green); color: #fff; font-size: 18px; text-wrap: pretty; } .foot { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 18px; align-items: center; color: var(--soft); } .foot label { display: flex; gap: 9px; align-items: center; font-size: 16px; color: var(--ink); } .foot input { width: 19px; height: 19px; accent-color: var(--green); } .foot p { flex-basis: 100%; max-width: 76ch; font-size: 15px; }
+  @media (max-width: 900px) { .world { grid-template-columns: minmax(0, 1fr); gap: 14px; } .side { min-height: 0; } .side > p { min-height: 0; } .line { padding: 0; } .wire { display: none; } }
+</style>
+</head>
+<body>
+<div class="top"><h1 data-t="title"></h1><button class="link" id="lang" type="button"></button></div>
+<p class="lead" data-t="lead"></p>
+<div class="world" id="world">
+  <section class="side"><h2 data-t="phone"></h2><p data-t="phoneNote"></p>
+    <form id="form"><label><span data-t="item"></span><input name="item" required maxlength="40" autocomplete="off"></label><label><span data-t="many"></span><input name="quantity" type="number" value="1" min="-999" max="999" required></label><button data-t="add"></button></form>
+    <ul id="mine"></ul></section>
+  <section class="line" data-label="wire" role="group">
+    <svg class="wire" viewBox="0 0 250 74" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <button type="button" data-line="on" data-t="on"></button><button type="button" data-line="off" data-t="off"></button><button type="button" data-line="half" data-t="half"></button></section>
+  <section class="side"><h2 data-t="server"></h2><p data-t="serverNote"></p><ul id="theirs"></ul></section>
+</div>
+<p id="said" role="status"></p>
+<div class="foot"><label><input type="checkbox" id="remembers" checked><span data-t="remembers"></span></label><button class="link" id="clear" type="button" data-t="clear"></button><p data-t="truth"></p></div>
+<script type="module" src="page.js"></script>
+</body>
+</html>
