@@ -39,7 +39,7 @@ function home() {
   const name = el('input', { value: keep('name') ?? '', maxlength: '14', autocomplete: 'nickname', oninput: () => keep('name', name.value) })
   let pick = Number(keep('animal') ?? 0)
   const old = halfway()
-  const faces = el('div', { class: 'faces', role: 'group', 'aria-label': t.who }, animals.map((a, i) => button('', () => { pick = i; keep('animal', i); sounds.hop(); stage?.pick(i); for (const b of faces.children) b.setAttribute('aria-pressed', String(b === faces.children[i])) }, '', { 'aria-label': t.animals[i], 'aria-pressed': String(i === pick), title: t.animals[i], html: face(i, 62) })))
+  const faces = el('div', { class: 'faces', role: 'group', 'aria-label': t.who }, animals.map((a, i) => button('', () => { pick = i; keep('animal', i); sounds.hop(); stage?.pick(i); for (const b of faces.children) b.setAttribute('aria-pressed', String(b === faces.children[i])) }, '', { 'aria-label': t.animals[i], 'aria-pressed': String(i === pick), title: t.animals[i], html: face(i, 56) })))
   const who = () => ({ name: name.value.trim() || t.animals[pick].split(',')[0].split(' the ')[0], animal: pick })
   root.replaceChildren(el('main', { class: 'home' }, title(), el('div', { class: 'menu' }, el('p', { class: 'lead' }, t.lead), el('div', { class: 'who' }, el('label', {}, t.name, name), faces),
     old && button(`${t.resume} (${old.real.players.map(p => `${p.name} ${p.pos}`).join(', ')})`, () => { sounds.tap(); local(old.players, old.seats, old.real) }, 'resume'),
@@ -54,7 +54,7 @@ function open(title, ...kids) { dialog.replaceChildren(el('div', {}, el('header'
 function howTo() {
   open(t.rules, el('ol', {}, t.basics.map(x => el('li', {}, x))), el('div', { class: 'signs' }, Object.entries(t.squares).map(([k, x]) => el('p', {}, el('span', {}, drawSign?.(k, 96)), x))), el('div', { class: 'deck' }, Object.keys(cards).map((id, i) => card(id, null, false, i))))
 }
-const others = (list, n) => { const free = animals.map((_, i) => i).filter(i => !list.some(p => p.animal === i)); return Array.from({ length: n }, (_, i) => ({ name: t.animals[free[i]].split(',')[0].split(' the ')[0], animal: free[i], bot: true })) }
+const others = (list, n) => { const free = animals.map((_, i) => i).filter(i => !list.some(p => p.animal === i)).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return Array.from({ length: n }, (_, i) => ({ name: t.animals[free[i]].split(',')[0].split(' the ')[0], animal: free[i], bot: true })) }
 
 function local(players, seats, saved) {
   let real = saved ?? newGame(players, (crypto.getRandomValues(new Int32Array(1))[0] | 1))
