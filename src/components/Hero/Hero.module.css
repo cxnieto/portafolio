@@ -1,0 +1,28 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 1rem clamp(1.6rem, 5vw, 5rem);
+  padding: clamp(0.8rem, 2.4vh, 2.2rem) var(--edge) clamp(0.8rem, 2.2vh, 1.8rem);
+}
+
+.hero h1 {
+  max-width: 25ch;
+  font-size: clamp(2.2rem, 3.5vw, 4.2rem);
+}
+
+.hero strong {
+  color: var(--white);
+}
+
+.open {
+  margin-top: 0.3rem;
+  color: var(--mint);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}

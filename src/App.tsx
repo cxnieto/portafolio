@@ -1,10 +1,9 @@
 import { useI18n } from "./i18n/i18n";
 import Navbar from "./components/Navbar/Navbar";
-import WorldMap from "./components/WorldMap/WorldMap";
+import Hero from "./components/Hero/Hero";
+import Selector from "./components/Selector/Selector";
 import NeoCase from "./components/NeoCase/NeoCase";
 import Evidence from "./components/Evidence/Evidence";
-import Catalog from "./components/Catalog/Catalog";
-import Arcade from "./components/Arcade/Arcade";
 import Journey from "./components/Journey/Journey";
 import Contact from "./components/Contact/Contact";
 
@@ -18,11 +17,10 @@ function App() {
       </a>
       <Navbar />
       <main id="main">
-        <WorldMap />
+        <Hero />
+        <Selector />
         <NeoCase />
         <Evidence />
-        <Catalog />
-        <Arcade />
         <Journey />
       </main>
       <Contact />

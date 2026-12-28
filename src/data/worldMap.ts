@@ -45,7 +45,7 @@ export const families: Family[] = [
       es: "Once juegos terminados en Unity para Windows y uno que se juega aquí mismo, en el navegador.",
       en: "Eleven finished Unity games for Windows, and one you play right here in the browser.",
     },
-    projects: ["nodo", "grounded-npc", "mallow-mogul"],
+    projects: ["mallow-mogul", "grounded-npc", "nodo"],
   },
 ];
 
