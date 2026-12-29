@@ -16,7 +16,7 @@ export const pictures: Record<string, number> = {
   "fix-this-page": 1,
   "ganga": 1,
   "grounded-npc": 2,
-  "headroom": 1,
+  "worthit": 1,
   "invoice-lens": 1,
   "legible": 1,
   "lienzo": 2,

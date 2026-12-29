@@ -237,8 +237,8 @@ export const projects: Project[] = [
     repoUrl: `${GITHUB_PROFILE}/twinport`,
   },
   {
-    id: "headroom",
-    title: "headroom",
+    id: "worthit",
+    title: "worthit",
     kind: { es: "Herramienta de desarrollo · Rendimiento", en: "Developer tool · Performance" },
     description: {
       es: "Predice cuánto mejoraría un programa asyncio si una función fuera más rápida, antes de optimizarla. Graba una corrida y la repite en un reloj simulado.",
@@ -249,7 +249,7 @@ export const projects: Project[] = [
       en: "A profiler's percentage doesn't tell you what you would gain. Over 78 predictions the mean error was 0.5 points; taking the profiler's percentage was off by 29.",
     },
     tags: ["Python", "asyncio", "Profiling"],
-    repoUrl: `${GITHUB_PROFILE}/headroom`,
+    repoUrl: `${GITHUB_PROFILE}/worthit`,
   },
   {
     id: "by-example",
