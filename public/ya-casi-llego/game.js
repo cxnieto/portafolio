@@ -1,4 +1,5 @@
-import { act, board, cards, GOAL, newGame, playable, think, view, waiting } from './rules.js'
+import { act, cards, maps, newGame, playable, think, view, waiting } from './rules.js'
+import { found, postcards } from './history.js'
 import { animals, dice, face, picture } from './art.js'
 import * as net from './net.js'
 import { flat } from './flat.js'
@@ -31,6 +32,10 @@ const button = (text, onclick, cls = '', more = {}) => el('button', { type: 'but
 // Where the game lives. `mine` are the seats of this screen; `send` takes a move to the rules.
 let g, mine = [], send, leave, shown = null, busy = false, picking = null, line = [], again
 const nameOf = i => g.players[i].name
+let map = Object.hasOwn(maps, keep('map') ?? '') ? keep('map') : 'ciudad'
+const here = () => (Object.hasOwn(maps, g?.map ?? '') ? g.map : g ? 'ciudad' : map), board = i => maps[here()].board[i], signsOf = id => { const x = t.maps[id]; return [...x.places, x.goal] }
+/** What the squares are called in this map. */
+const squares = id => ({ ...t.squares, ...t.maps[id].squares }), kinds = id => Object.keys(t.squares).filter(k => maps[id].board.includes(k))
 const meNow = () => { const w = waiting(g); return mine.includes(w) ? w : null }
 const seat = () => (mine.length > 1 ? (shown ?? null) : mine[0])
 
@@ -40,25 +45,28 @@ function home() {
   let pick = Number(keep('animal') ?? 0)
   const old = halfway()
   const faces = el('div', { class: 'faces', role: 'group', 'aria-label': t.who }, animals.map((a, i) => button('', () => { pick = i; keep('animal', i); sounds.hop(); stage?.pick(i); for (const b of faces.children) b.setAttribute('aria-pressed', String(b === faces.children[i])) }, '', { 'aria-label': t.animals[i], 'aria-pressed': String(i === pick), title: t.animals[i], html: face(i, 56) })))
+  const maps_ = el('div', { class: 'maps', role: 'group', 'aria-label': t.where }, Object.keys(maps).map(id => el('button', { type: 'button', 'aria-pressed': String(id === map), onclick: e => { if (id === map) return; map = id; keep('map', id); sounds.flip(); for (const b of maps_.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); about.textContent = tellMap(id); setTimeout(() => { if (g || id !== map) return; stage?.world(id, signsOf(id)); stage?.home(pick) }, 30) } }, el('img', { src: `art/map-${id}.webp`, width: '118', height: '74', alt: '' }), el('b', {}, t.maps[id].name)))), tellMap = id => `${t.maps[id].lead}. ${t.maps[id].long}.`, about = el('p', { class: 'about', 'aria-live': 'polite' }, tellMap(map))
   const who = () => ({ name: name.value.trim() || t.animals[pick].split(',')[0].split(' the ')[0], animal: pick })
   root.replaceChildren(el('main', { class: 'home' }, title(), el('div', { class: 'menu' }, el('p', { class: 'lead' }, t.lead), el('div', { class: 'who' }, el('label', {}, t.name, name), faces),
+    maps_, about,
     old && button(`${t.resume} (${old.real.players.map(p => `${p.name} ${p.pos}`).join(', ')})`, () => { sounds.tap(); local(old.players, old.seats, old.real) }, 'resume'),
     el('div', { class: 'ways' }, [[t.bots, t.botsText, () => versus(who())], [t.online, t.onlineText, () => rooms(who())], [t.same, t.sameText, () => sameScreen(who())]].map(([a, b, f], i) => el('button', { type: 'button', class: `way way${i}`, onclick: () => { sounds.tap(); f() } }, el('b', {}, a), el('span', {}, b)))),
-    el('p', { class: 'small' }, button(t.rules, howTo, 'link'), button(t.lang, () => { lang = lang === 'es' ? 'en' : 'es'; keep('lang', lang); t = languages[lang]; home() }, 'link')), el('p', { class: 'small' }, t.credits))))
-  room(); stage?.home(pick); music(false)
+    el('p', { class: 'small' }, button(t.rules, () => howTo(), 'link'), button(`${t.album} (${owned().length}/${postcards.length})`, () => album(), 'link'), button(t.lang, () => { lang = lang === 'es' ? 'en' : 'es'; keep('lang', lang); t = languages[lang]; home() }, 'link')), el('p', { class: 'small' }, t.credits))))
+  room(); stage?.world(map, signsOf(map)); stage?.home(pick); music(false)
   document.documentElement.lang = lang
   const code = net.clean(new URLSearchParams(location.search).get('sala') ?? '')
   if (code.length === 5) { const u = new URL(location.href); u.searchParams.delete('sala'); history.replaceState(null, '', u); rooms(who(), code) }
 }
 function open(title, ...kids) { dialog.replaceChildren(el('div', {}, el('header', {}, el('h2', {}, title), button('×', () => dialog.close(), 'x', { 'aria-label': t.back })), ...kids)); if (!dialog.open) dialog.showModal() }
 function howTo() {
-  open(t.rules, el('ol', {}, t.basics.map(x => el('li', {}, x))), el('div', { class: 'signs' }, Object.entries(t.squares).map(([k, x]) => el('p', {}, el('span', {}, drawSign?.(k, 96)), x))), el('div', { class: 'deck' }, Object.keys(cards).map((id, i) => card(id, null, false, i))))
+  open(t.rules, el('ol', {}, t.basics.map(x => el('li', {}, x))), el('div', { class: 'signs' }, kinds(here()).map(k => el('p', {}, el('span', {}, drawSign?.(k, 96, here())), squares(here())[k]))), el('div', { class: 'deck' }, Object.keys(cards).map((id, i) => card(id, null, false, i))))
 }
 const others = (list, n) => { const free = animals.map((_, i) => i).filter(i => !list.some(p => p.animal === i)).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return Array.from({ length: n }, (_, i) => ({ name: t.animals[free[i]].split(',')[0].split(' the ')[0], animal: free[i], bot: true })) }
 
 function local(players, seats, saved) {
-  let real = saved ?? newGame(players, (crypto.getRandomValues(new Int32Array(1))[0] | 1))
-  mine = seats; shown = null; again = () => local(players, seats)
+  const way = saved?.map ?? map
+  let real = saved ?? newGame(players, (crypto.getRandomValues(new Int32Array(1))[0] | 1), way)
+  mine = seats; shown = null; again = () => { map = way; local(players, seats) }
   let alive = true
   leave = () => { alive = false }
   const show = () => { keep('game', real.winner === null ? JSON.stringify({ players, seats, real: { ...real, events: [] } }) : ''); play(view(real, seat() ?? mine[0])) }
@@ -91,19 +99,19 @@ function rooms(me, code = '') {
   open(t.online, button(t.create, async () => { oops.textContent = t.connecting; try { await hostRoom(me) } catch { oops.textContent = t.noRoom } }, 'big'), el('form', { onsubmit: enter }, el('label', {}, t.code, input), el('button', { class: '' }, t.join)), oops)
   if (code) input.focus()
 }
-function lobby(code, players, controls) {
+function lobby(code, players, controls, id = map) {
   const url = new URL(location.href); url.searchParams.set('sala', code)
-  open(`${t.room} ${code}`, controls && el('p', {}, t.share, ': ', el('b', { class: 'code' }, code), ' ', button(t.copyLink, async e => { try { await navigator.clipboard.writeText(url.href); e.target.textContent = t.copied } catch { /* the code is on the screen */ } }, 'link')), el('ul', { class: 'seats' }, players.map(p => el('li', {}, el('span', { html: face(p.animal, 44) }), p.name, p.bot && el('small', {}, t.bot)))), controls ?? el('p', {}, t.waitHost))
+  open(`${t.room} ${code}`, el('p', { class: 'about' }, el('b', {}, t.maps[id].name), `. ${t.maps[id].lead}.`), controls && el('p', {}, t.share, ': ', el('b', { class: 'code' }, code), ' ', button(t.copyLink, async e => { try { await navigator.clipboard.writeText(url.href); e.target.textContent = t.copied } catch { /* the code is on the screen */ } }, 'link')), el('ul', { class: 'seats' }, players.map(p => el('li', {}, el('span', { html: face(p.animal, 44) }), p.name, p.bot && el('small', {}, t.bot)))), controls ?? el('p', {}, t.waitHost))
 }
 async function hostRoom(me) {
   let players = [{ ...me }], lines = new Map(), heard = new Map(), real = null, alive = true
   const tidy = (d, was) => { const a = Number.isInteger(d.animal) && animals[d.animal] ? d.animal : 0; const free = animals.map((_, i) => i).filter(i => !players.some(p => p !== was && p.animal === i)); return { name: String(d.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 14) || '?', animal: free.includes(a) ? a : free[0] } }
-  const everyone = () => { for (const [line, i] of lines) line.send(real ? { view: view(real, i) } : { lobby: players.map(({ name, animal, bot }) => ({ name, animal, bot })) }) }
+  const everyone = () => { for (const [line, i] of lines) line.send(real ? { view: view(real, i) } : { lobby: players.map(({ name, animal, bot }) => ({ name, animal, bot })), map }) }
   const show = () => { everyone(); play(view(real, 0)) }
   const paint = () => { everyone(); lobby(room.code, players, el('p', { class: 'row' }, players.length < 4 && button(t.addBot, () => { players.push(others(players, 1)[0]); paint() }), button(t.begin, begin, 'big', { disabled: players.length < 2 }))) }
   const loop = async () => { while (alive && real?.winner === null) { await idle(); const w = waiting(real); if (!alive || !(real.players[w].bot || real.players[w].away)) return; await wait(650); if (!alive) return; const x = act(real, w, think(real, w)); if (!x) return; real = x; show() } }
   const move = (i, m) => { if (!real || waiting(real) !== i || !m || typeof m !== 'object') return; const x = act(real, i, m); if (x) { real = x; show(); void loop() } }
-  const begin = () => { real = newGame(players, crypto.getRandomValues(new Int32Array(1))[0] | 1); mine = [0]; shown = null; send = m => move(0, m); again = begin; reshow = () => play(view(real, 0)); dialog.close(); table(); show(); void loop() }
+  const begin = () => { real = newGame(players, crypto.getRandomValues(new Int32Array(1))[0] | 1, map); mine = [0]; shown = null; send = m => move(0, m); again = begin; reshow = () => play(view(real, 0)); dialog.close(); table(); show(); void loop() }
   const room = await net.host({
     hello(line, d) {
       const back = players.findIndex(p => p.token && p.token === d.token)
@@ -126,7 +134,7 @@ async function guest(me, code) {
   const line = await net.join(code, { ...me, token }, {
     message(d) {
       if (d.no) { open(t.online, el('p', {}, t.full)); return }
-      if (d.lobby) lobby(net.clean(code), d.lobby)
+      if (d.lobby) lobby(net.clean(code), d.lobby, undefined, Object.hasOwn(maps, d.map ?? '') ? d.map : 'ciudad')
       if (d.view) { mine = [d.view.me]; if (!started || (d.view.step === 0 && g?.winner !== null)) { started = true; dialog.close(); table() } play(d.view) }
     },
     closed() { if (!left) { open(t.lost, button(t.menu, () => { dialog.close(); home() }, 'big')) } }
@@ -154,7 +162,7 @@ async function raise() {
     const m = await import('./stage.js'); drawSign = m.sign; await m.load('models.glb')
     stage = m.createStage(canvas, { calm, still: fast }); stage.sound = (name, n) => sounds[name]?.(n); stage.run()
   } catch (e) { console.info(`Flat board: ${e.message}`); canvas.remove(); stage = flat(root, face) }
-  room(); stage.names(t.places); document.body.dataset.ready = '1'
+  stage.world(here(), signsOf(here())); room(); document.body.dataset.ready = '1'
   if (g) { stage.start(g.players.map(p => p.animal), g.players.map(p => p.pos)); stage.turn(waiting(g), mine.includes(waiting(g))) } else if (document.body.className === 'start') stage.home(Number(keep('animal') ?? 0))
 }
 const title = () => el('h1', { 'aria-label': t.title }, t.title.split(' ').map((w, i) => el('span', { style: `--i:${i}`, 'aria-hidden': 'true', 'data-w': w }, w)))
@@ -168,9 +176,9 @@ const toggle = (label, get, set) => button(label, e => { set(!get()); e.currentT
 function table() {
   document.body.className = 'playing'; g = null; line = []; picking = null; last = null; had = []; turnOf = null; tipped = null
   root.replaceChildren(el('div', { class: 'table' }, el('header', { class: 'bar' }, el('b', { class: 'logo' }, t.title), el('span', { class: 'gap' }),
-    toggle(t.quick, () => quick, on => { quick = on; keep('quick', on ? '1' : '0') }), toggle(t.map, () => !!stage?.all, on => stage?.view(on)), toggle(t.music, () => !tune.silent, on => { tune.silent = !on; keep('music', on ? '1' : '0'); music(on) }), toggle(t.mute, () => !tune.quiet, on => { tune.quiet = !on; keep('quiet', on ? '0' : '1') }), button(t.help, howTo, 'chip'), button(t.menu, home, 'chip')),
+    toggle(t.quick, () => quick, on => { quick = on; keep('quick', on ? '1' : '0') }), toggle(t.map, () => !!stage?.all, on => stage?.view(on)), toggle(t.music, () => !tune.silent, on => { tune.silent = !on; keep('music', on ? '1' : '0'); music(on) }), toggle(t.mute, () => !tune.quiet, on => { tune.quiet = !on; keep('quiet', on ? '0' : '1') }), button(t.help, () => howTo(), 'chip'), button(t.menu, home, 'chip')),
     el('ul', { id: 'players' }), el('ol', { id: 'log', 'aria-live': 'polite' }), el('div', { id: 'air', 'aria-hidden': 'true' }), el('section', { id: 'mine' })), el('div', { id: 'veil', hidden: true }))
-  room(); stage?.names(t.places); music(true)
+  room(); music(true)
 }
 // Drag to look around, wheel or pinch to come closer.
 const fingers = new Map()
@@ -193,12 +201,12 @@ async function tell(v) {
   if (g?.ask) last = g.ask.card
   g = v
   pace = (quick ? 2 : 1) * (mine.length === 1 && v.events?.length && !mine.includes(v.events[0].who) ? 1.45 : 1); if (stage) stage.pace = pace
-  if (first) { tally = v.players.map(() => ({ cards: 0, hits: 0, skips: 0 })); stage?.start(v.players.map(p => p.animal), at); side(); hand(true); await wait(calm ? 300 : 1500) }
+  if (first) { stage?.world(here(), signsOf(here())); tally = v.players.map(() => ({ cards: 0, hits: 0, skips: 0 })); stage?.start(v.players.map(p => p.animal), at); side(); hand(true); await wait(calm ? 300 : 1500) }
   side(); hand(true)
   let before = null
   for (const e of inOrder(v.events ?? [])) {
     if (!$('#log')) return
-    const i = e.who, c = e.card ? t.cards[e.card][0] : e.cards?.map(x => t.cards[x][0]).join(', '), words = t.events[e.what]?.(nameOf(i), e, c, e.target === undefined ? null : nameOf(e.target))
+    const i = e.who, c = e.card ? t.cards[e.card][0] : e.cards?.map(x => t.cards[x][0]).join(', '), words = (e.what === 'win' ? t.maps[here()].arrive : t.maps[here()].events?.[e.what] ?? t.events[e.what])?.(nameOf(i), e, c, e.target === undefined ? null : nameOf(e.target))
     const act = async (name, sound) => { if (sound) sounds[sound](); await wait(S?.scene(name, i) ?? 150) }
     if (words) log(words, RED.includes(e.what))
     if (e.what === 'card') tally[i].cards++; else if (e.what === 'skip') tally[i].skips++; else if (['firulais', 'placed'].includes(e.what) || (e.what === 'lost' && e.cards.length)) tally[i].hits++
@@ -209,16 +217,16 @@ async function tell(v) {
         sounds.roll(); S?.turn(i, mine.includes(i)); await wait(S?.roll(i, e.roll) ?? 500); showDie(e.roll); shout(i, e.what === 'roll' && e.total !== e.roll ? `${e.roll}${e.total > e.roll ? '+' : '−'}${Math.abs(e.total - e.roll)}` : e.roll, 'n'); await wait(260); break
       case 'card':
         last = e.card; await showCard(e)
-        if (cards[e.card].vehicle) { sounds[e.card === 'diablo' ? 'horn' : e.card === 'metro' ? 'train' : 'motor'](); await wait(S?.vehicle(i, e.card) ?? 200); if (e.card === 'diablo') shout(i, '+2', 'good') }
+        if (cards[e.card].vehicle) { sounds[e.card === 'diablo' ? 'horn' : e.card === 'metro' ? 'train' : 'motor'](); await wait(S?.vehicle(i, e.card) ?? 200); if (e.card === 'diablo') shout(i, '+2', 'good'); if (e.card === 'metro') discover(i, 'metro') }
         if (e.card === 'protesta') await act('protesta', 'crowd')
         if (e.card === 'gasolina') await act('gasolina', 'bad')
         break
       case 'walk': {
-        const to = e.path.at(-1), money = e.path.slice(1).filter(x => board[x] === 'cash').length
+        const to = e.path.at(-1), money = e.path.slice(1).filter(x => board(x) === 'cash').length
         if (S?.riding(i)) { sounds.motor(); await wait(S.travel(i, e.path[0], to)) }
-        else for (const [k, x] of e.path.slice(1).entries()) { const from = e.path[k]; sounds.step(k); await wait(S ? S.hop(i, from, x, x === to) : 40); if (board[x] === 'cash') { sounds.coin(); void S?.scene('cash', i) } }
+        else for (const [k, x] of e.path.slice(1).entries()) { const from = e.path[k]; sounds.step(k); await wait(S ? S.hop(i, from, x, x === to) : 40); if (board(x) === 'cash') { sounds.coin(); void S?.scene('cash', i) } }
         if (money) { sounds.coin(); shout(i, `+${money}`, 'good') }
-        at[i] = to; if (e.path.length > 1) await wait(220); break
+        at[i] = to; if (e.path.length > 1) await wait(220); if (board(to) === 'place' && at[i] === v.players[i].pos) discover(i, maps[here()].board.slice(0, to).filter(k => k === 'place').length); break
       }
       case 'jump': {
         const [from, to] = e.path
@@ -239,6 +247,7 @@ async function tell(v) {
       case 'lost': await act(last === 'policia' ? 'policia' : 'choque', last === 'policia' ? 'siren' : 'dash'); if (e.cards.length) shout(i, `−${e.cards.length}`, 'bad'); break
       case 'dry': shout(i, e.roll, e.dry ? 'bad' : 'good'); await act('dry'); break
       case 'swap': await act('dry', 'flip'); break
+      case 'chest': case 'fiesta': shout(i, `+${e.n}`, 'good'); await act(e.what, 'coin'); break
       case 'bribe': sounds.coin(); await act('soborno', 'good'); break
       case 'skip': shout(i, 'Zzz', 'bad'); await act('skip', 'bad'); break
       case 'win': break
@@ -253,11 +262,28 @@ async function tell(v) {
   side(); hand()
   if (w !== null && turnOf !== w && mine.length === 1 && mine[0] === w) { sounds.turn(); banner(t.yours) }
   turnOf = w
-  if (v.winner !== null) { stage?.win(v.winner); music(false); sounds.win(); shout(v.winner, '99', 'n'); await wait(calm ? 800 : 4600); if ($('#log')) finish() }
+  if (v.winner !== null) { stage?.win(v.winner); music(false); sounds.win(); shout(v.winner, maps[here()].goal, 'n'); await wait(calm ? 800 : 4600); if ($('#log')) { finish(); discover(v.winner, 'goal') } }
 }
 /** The first times you fall on a square, its sign explains itself. */
-const lesson = (kind, i) => { if (fast || !mine.includes(i) || !t.squares[kind] || (taught[kind] = (taught[kind] ?? 0) + 1) > 2) return; const e = el('div', { class: 'lesson' }, drawSign?.(kind, 128), el('span', {}, t.squares[kind])); $('.lesson')?.remove(); $('#air').append(e); setTimeout(() => e.remove(), 3400) }
+const lesson = (kind, i) => { if (fast || !mine.includes(i) || !squares(here())[kind] || (taught[kind] = (taught[kind] ?? 0) + 1) > 2) return; const e = el('div', { class: 'lesson' }, drawSign?.(kind, 128, here()), el('span', {}, squares(here())[kind])); $('.lesson')?.remove(); $('#air').append(e); setTimeout(() => e.remove(), 3400) }
 const taught = {}
+
+// The album: the postcards that this person has found, in the order of history.
+const owned = () => { try { const x = JSON.parse(keep('album') || '[]'); return Array.isArray(x) ? x.filter(id => postcards.some(p => p.id === id)) : [] } catch { return [] } }
+const postcard = (p, body = true) => el('figure', { class: 'postcard' }, el('img', { src: `art/card-${p.art}.webp`, width: '300', height: '200', alt: '', loading: 'lazy' }), el('b', { class: 'when' }, p[lang].when), el('figcaption', {}, el('strong', {}, p[lang].title), body && el('span', {}, p[lang].text), body && el('a', { href: p.source, target: '_blank', rel: 'noreferrer' }, `${t.source}: ${new URL(p.source).hostname.replace(/^www\./, '')}`)))
+/** Whoever falls on a place, wins or takes the metro discovers what happened there. */
+function discover(i, at) {
+  if (!mine.includes(i)) return
+  const have = owned(), p = found(here(), at, have); if (!p) return
+  keep('album', JSON.stringify([...have, p.id])); if (fast) return
+  const e = el('button', { type: 'button', class: 'found', onclick: () => { e.remove(); album(p.id) } }, el('small', {}, `${t.card} (${have.length + 1}/${postcards.length})`), postcard(p, false)), end = $('.end'); $('.found')?.remove(); sounds.good()
+  if (end) end.after(e); else { $('#air').after(e); setTimeout(() => e.remove(), 9000) }
+}
+function album(show) {
+  const have = owned()
+  open(t.album, el('p', {}, t.albumLead(have.length, postcards.length)), el('div', { class: 'album' }, postcards.map(p => (have.includes(p.id) ? el('div', { id: `card-${p.id}`, class: p.id === show ? 'new' : '' }, postcard(p)) : el('div', { class: 'missing' }, el('b', { class: 'when' }, p[lang].when), el('span', {}, p.map === 'any' ? t.cards.metro[0] : t.maps[p.map].name))))))
+  if (show) $(`#card-${show}`)?.scrollIntoView({ block: 'center' })
+}
 const showDie = n => { const d = $('#die'); if (d) { d.innerHTML = dice(n); if (!calm) d.animate([{ scale: 1.5, rotate: '-20deg' }, { scale: 1, rotate: '0deg' }], { duration: 420, easing: 'cubic-bezier(.2,1.8,.4,1)' }) } }
 function banner(words) { if (fast) return; const e = el('div', { class: 'ribbon' }, el('b', {}, words)); $('#air').append(e); setTimeout(() => e.remove(), 1500) }
 /** The card goes from whoever plays it to the middle, turns around, and flies to whoever it hits. */
@@ -277,7 +303,7 @@ async function showCard(e) {
 function side() {
   const w = waiting(g), rank = i => 1 + g.players.filter(p => p.pos > g.players[i].pos).length
   const old = [...$('#players').children].map(x => x.className.includes('on'))
-  $('#players').replaceChildren(...g.players.map((p, i) => el('li', { class: `${w === i ? 'on' : ''}${old[i] || w !== i ? '' : ' fresh'}`, style: `--c:${animals[p.animal].color};--p:${p.pos / GOAL}` }, el('span', { class: 'mug', html: face(p.animal, 58) }), el('div', {}, el('b', {}, p.name), el('small', {}, [t.square(p.pos), t.count(p.count ?? p.hand.length), p.skip > 0 && t.skips, p.less > 0 && t.less, p.dry > 0 && t.dry, p.away && t.bot].filter(Boolean).join(', '))), el('em', { 'aria-hidden': 'true' }, rank(i)), el('span', { class: 'way-bar', 'aria-hidden': 'true' }))))
+  $('#players').replaceChildren(...g.players.map((p, i) => el('li', { class: `${w === i ? 'on' : ''}${old[i] || w !== i ? '' : ' fresh'}`, style: `--c:${animals[p.animal].color};--p:${p.pos / maps[here()].goal}` }, el('span', { class: 'mug', html: face(p.animal, 58) }), el('div', {}, el('b', {}, p.name), el('small', {}, [t.square(p.pos), t.count(p.count ?? p.hand.length), p.skip > 0 && t.skips, p.less > 0 && t.less, p.dry > 0 && t.dry, p.away && t.bot].filter(Boolean).join(', '))), el('em', { 'aria-hidden': 'true' }, rank(i)), el('span', { class: 'way-bar', 'aria-hidden': 'true' }))))
 }
 function card(id, on, dead, i = 0) {
   const [name, text, quote] = t.cards[id]

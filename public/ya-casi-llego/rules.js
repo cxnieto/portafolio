@@ -1,13 +1,23 @@
 // The rules of the board game, with no screen and no network. The same moves with the same luck always give the same game.
-export const GOAL = 99
-/** The squares of the original board, in the order of the road. */
-const spots = {
-  stop: [1, 9, 20, 27, 43, 60, 81, 90], cash: [4, 14, 24, 34, 46, 57, 63, 65, 71, 75, 82, 86, 91, 96], light: [5, 45, 61, 87], jail: [7, 36, 74],
-  place: [12, 17, 31, 38, 52, 58, 72, 78], cone: [13, 23, 56, 85], gas: [16, 33, 64, 70], police: [21, 49, 67, 98], flood: [25, 69, 83, 95], bump: [28, 80, 93], zebra: [41, 47, 54, 89]
+const lay = (goal, spots) => { const board = Array.from({ length: goal + 1 }, () => 'road'); for (const [kind, list] of Object.entries(spots)) for (const i of list) { if (board[i] !== 'road') throw new Error(`two things in square ${i}`); board[i] = kind } board[0] = 'home'; board[goal] = 'goal'; return { goal, board } }
+/** The three maps. The city has the squares of the original board, in the order of the road, except that 65 and 72 changed places. */
+export const maps = {
+  ciudad: lay(99, {
+    stop: [1, 9, 20, 27, 43, 60, 81, 90], cash: [4, 14, 24, 34, 46, 57, 63, 71, 72, 75, 82, 86, 91, 96], light: [5, 45, 61, 87], jail: [7, 36, 74],
+    place: [12, 17, 31, 38, 52, 58, 65, 78], cone: [13, 23, 56, 85], gas: [16, 33, 64, 70], police: [21, 49, 67, 98], flood: [25, 69, 83, 95], bump: [28, 80, 93], zebra: [41, 47, 54, 89]
+  }),
+  /** A party gives a card to everybody, and two to whoever finds it. */
+  pais: lay(80, {
+    stop: [6, 20, 34, 50, 66], cash: [4, 12, 19, 27, 31, 36, 41, 48, 55, 62, 68, 73, 78], light: [14, 24, 54], jail: [21, 44, 67],
+    place: [3, 8, 17, 23, 38, 43, 47, 53, 57, 60, 64, 70], cone: [16, 32, 59, 74], gas: [9, 25, 39, 56, 69], police: [26, 52, 72], flood: [15, 33, 51, 65, 77], bump: [22, 37, 58, 76], zebra: [11, 30, 49, 63], fiesta: [2, 28, 35, 61]
+  }),
+  /** Shorter and rougher. A chest gives two cards. */
+  oro: lay(70, {
+    stop: [2, 14, 27, 38, 48, 61], cash: [5, 12, 18, 24, 31, 40, 45, 51, 57, 65], light: [9, 43, 60], jail: [15, 37, 56],
+    place: [3, 11, 29, 36, 58, 63, 67], cone: [7, 20, 41, 52], gas: [13, 26, 44], police: [22, 46, 64], flood: [17, 32, 50, 62], bump: [10, 28, 47], zebra: [4, 25, 35, 53], chest: [8, 21, 33, 54]
+  })
 }
-export const board = Array.from({ length: 100 }, () => 'road')
-for (const [kind, list] of Object.entries(spots)) for (const i of list) board[i] = kind
-board[0] = 'home'; board[GOAL] = 'goal'
+const of = g => maps[g.map] ?? maps.ciudad
 
 export const cards = {
   pirata: { go: true, n: 4, vehicle: true }, taxi: { go: true, n: 4, vehicle: true }, bus: { go: true, n: 4, vehicle: true }, diablo: { go: true, n: 4, vehicle: true }, metro: { go: true, n: 2, vehicle: true }, soborno: { go: true, n: 4 },
@@ -21,8 +31,8 @@ function luck(g, n) { g.seed = (Math.imul(g.seed ^ (g.seed >>> 15), 0x2c1b3c6d) 
 const die = g => 1 + luck(g, 6)
 function shuffle(g, list) { for (let i = list.length - 1; i > 0; i--) { const j = luck(g, i + 1); [list[i], list[j]] = [list[j], list[i]] } return list }
 
-export function newGame(players, seed) {
-  const g = { seed: seed | 0, players: players.map((p, i) => ({ name: p.name, animal: p.animal ?? i, bot: !!p.bot, pos: 0, hand: [], skip: 0, less: 0, dry: 0 })), deck: [], discard: [], cones: [], turn: 0, phase: 'before', plus: 0, roll: null, last: 0, ask: null, winner: null, round: 1, events: [], step: 0 }
+export function newGame(players, seed, map = 'ciudad') {
+  const g = { map: Object.hasOwn(maps, map) ? map : 'ciudad', seed: seed | 0, players: players.map((p, i) => ({ name: p.name, animal: p.animal ?? i, bot: !!p.bot, pos: 0, hand: [], skip: 0, less: 0, dry: 0 })), deck: [], discard: [], cones: [], turn: 0, phase: 'before', plus: 0, roll: null, last: 0, ask: null, winner: null, round: 1, events: [], step: 0 }
   g.deck = shuffle(g, Object.entries(cards).flatMap(([id, c]) => Array(c.n).fill(id)))
   for (const p of g.players) draw(g, p, 3)
   g.turn = luck(g, g.players.length)
@@ -39,13 +49,13 @@ function draw(g, p, n) {
 }
 const say = (g, what, who, more = {}) => g.events.push({ what, who, ...more })
 const drop = (g, p, i) => g.discard.push(...p.hand.splice(i, 1))
-export const safe = p => board[p.pos] === 'place'
+export const safe = (g, p) => of(g).board[p.pos] === 'place'
 /** Two in the same square block the road for the ones behind. */
-export const jammed = (g, at, me) => at > 0 && at < GOAL && g.players.filter((p, i) => i !== me && p.pos === at).length >= 2
+export const jammed = (g, at, me) => at > 0 && at < of(g).goal && g.players.filter((p, i) => i !== me && p.pos === at).length >= 2
 
 function walk(g, me, n, { free = false, train = false } = {}) {
-  const p = g.players[me], path = [p.pos]
-  for (let i = 0; i < n && p.pos < GOAL; i++) {
+  const p = g.players[me], path = [p.pos], { board, goal } = of(g)
+  for (let i = 0; i < n && p.pos < goal; i++) {
     const next = p.pos + 1
     if (!train && jammed(g, next, me)) { say(g, 'jam', me); break }
     p.pos = next; path.push(next)
@@ -54,14 +64,14 @@ function walk(g, me, n, { free = false, train = false } = {}) {
     if (!free && !train && (put >= 0 || board[next] === 'cone')) { if (put >= 0) g.cones.splice(put, 1); say(g, 'cone', me); break }
   }
   say(g, 'walk', me, { path })
-  if (p.pos >= GOAL) { g.winner = me; g.phase = 'over'; say(g, 'win', me) }
+  if (p.pos >= goal) { g.winner = me; g.phase = 'over'; say(g, 'win', me) }
   return path.length > 1
 }
 function jump(g, me, to) { const p = g.players[me], from = p.pos; p.pos = Math.max(0, to); say(g, 'jump', me, { path: [from, p.pos] }) }
 function cell(g, me) { const p = g.players[me]; g.discard.push(...p.hand.splice(0)); draw(g, p, 2) }
 
 function land(g, me, chain = 0) {
-  const p = g.players[me]
+  const p = g.players[me], { board, goal } = of(g)
   if (g.phase === 'over') return
   switch (board[p.pos]) {
     case 'light': p.skip++; say(g, 'light', me); break
@@ -71,13 +81,15 @@ function land(g, me, chain = 0) {
     case 'flood': p.less = 2; say(g, 'flood', me); break
     case 'zebra': { const r = die(g); say(g, 'zebra', me, { roll: r }); if (r > 4) walk(g, me, 3, { free: true }); break }
     case 'gas': if (chain < 3) { const r = die(g); say(g, 'gas', me, { roll: r }); if (walk(g, me, r, { free: r > 3 })) land(g, me, chain + 1) } break
-    case 'stop': { let at = p.pos + 1; while (at < GOAL && board[at] !== 'stop') at++; if (at < GOAL) { say(g, 'stop', me); jump(g, me, at) } break }
+    case 'stop': { let at = p.pos + 1; while (at < goal && board[at] !== 'stop') at++; if (at < goal) { say(g, 'stop', me); jump(g, me, at) } break }
+    case 'chest': say(g, 'chest', me, { n: draw(g, p, 2) }); break
+    case 'fiesta': say(g, 'fiesta', me, { n: draw(g, p, 2) }); g.players.forEach((q, i) => { if (i !== me) draw(g, q, 1) }); break
   }
 }
 
 /** What the card would do now. Null means that it cannot be played. */
 export function playable(g, me, id) {
-  const p = g.players[me], c = cards[id]
+  const p = g.players[me], c = cards[id], { board, goal } = of(g)
   if (g.winner !== null || g.ask || g.turn !== me || !['before', 'after'].includes(g.phase) || !p.hand.includes(id)) return null
   if (c.go && p.dry) return null
   if (id === 'soborno') return null
@@ -86,7 +98,7 @@ export function playable(g, me, id) {
   if (id === 'pirata' && !g.players.some((q, i) => i !== me && q.pos - 1 > p.pos)) return null
   if (id === 'cono' && g.cones.length >= 10) return null
   if (!c.target) return []
-  const others = g.players.flatMap((q, i) => (i !== me && !safe(q) && (id !== 'cono' || (q.pos + 1 < GOAL && !g.cones.includes(q.pos + 1) && board[q.pos + 1] !== 'cone')) && (!['choque', 'policia'].includes(id) || (q.count ?? q.hand.length) > 0) ? [i] : []))
+  const others = g.players.flatMap((q, i) => (i !== me && !safe(g, q) && (id !== 'cono' || (q.pos + 1 < goal && !g.cones.includes(q.pos + 1) && board[q.pos + 1] !== 'cone')) && (!['choque', 'policia'].includes(id) || (q.count ?? q.hand.length) > 0) ? [i] : []))
   return others.length ? others : null
 }
 
@@ -153,7 +165,7 @@ export function act(game, me, move) {
     if (go) { if (walk(g, me, go, { free: go > 3, train: move.card === 'metro' })) land(g, me) }
     else if (move.card === 'diablo') g.plus += 2
     else if (move.card === 'pirata') { jump(g, me, Math.min(...g.players.filter((q, i) => i !== me && q.pos - 1 > p.pos).map(q => q.pos)) - 1); land(g, me) }
-    else { g.ask = { card: move.card, from: me, queue: cards[move.card].target ? [move.target] : g.players.flatMap((q, i) => (safe(q) && i !== me ? [] : [i])) }; settle(g) }
+    else { g.ask = { card: move.card, from: me, queue: cards[move.card].target ? [move.target] : g.players.flatMap((q, i) => (safe(g, q) && i !== me ? [] : [i])) }; settle(g) }
     return g
   }
   if (move.do === 'end' && g.phase === 'after') {
@@ -182,10 +194,10 @@ export function view(g, me) {
 
 /** A decent player: it goes ahead when it can, and bothers whoever is winning. */
 export function think(g, me) {
-  const p = g.players[me]
+  const p = g.players[me], { board, goal } = of(g)
   if (g.ask) return { do: 'bribe', yes: ['firulais', 'policia', 'gasolina'].includes(g.ask.card) || p.hand.filter(h => h === 'soborno').length > 1 || luck({ seed: g.seed + g.step }, 2) === 0 }
   if (g.phase === 'discard') { const worth = { protesta: 0, gasolina: 1, cono: 2, choque: 3, diablo: 4, firulais: 5, policia: 5, bus: 6, taxi: 7, soborno: 8, pirata: 9, metro: 10 }; return { do: 'discard', index: p.hand.map((h, i) => [worth[h], i]).sort((a, b) => a[0] - b[0])[0][1] } }
-  const good = { road: 0, cash: 1, place: 1, stop: 5, gas: 3, zebra: 1, goal: 99, home: 0, cone: -1, bump: -2, flood: -2, light: -4, jail: -3, police: -9 }
+  const good = { road: 0, cash: 1, place: 1, stop: 5, gas: 3, zebra: 1, goal: 99, home: 0, cone: -1, bump: -2, flood: -2, light: -4, jail: -3, police: -9, chest: 3, fiesta: 2 }
   const lead = i => g.players[i].pos
   let best = null
   for (const id of new Set(p.hand)) {
@@ -193,7 +205,7 @@ export function think(g, me) {
     if (!t) continue
     let score = 0, target
     const go = { taxi: 3, metro: 8, bus: g.last }[id]
-    if (go) score = go + good[board[Math.min(GOAL, p.pos + go)]] - 1.5
+    if (go) score = go + good[board[Math.min(goal, p.pos + go)]] - 1.5
     else if (id === 'pirata') { const to = Math.min(...g.players.filter((q, i) => i !== me && q.pos - 1 > p.pos).map(q => q.pos)) - 1; score = to - p.pos + good[board[to]] - 5 }
     else if (id === 'diablo') score = 1.5
     else if (t.length) { target = [...t].sort((a, b) => lead(b) - lead(a))[0]; score = lead(target) >= p.pos - 3 ? 3 : 0.5 }
