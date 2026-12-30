@@ -79,6 +79,12 @@ export const items: Item[] = [
 
 export const itemById = new Map(items.map((i) => [i.id, i]));
 
+/** What the site says of a project, in both languages. */
+export const aboutItem = (id: string) => {
+  const i = itemById.get(id)!;
+  return [i.title, i.kind.es, i.kind.en, i.text.es, i.text.en, ...i.tags].join(" ");
+};
+
 export type Shelf = "best" | FamilyId;
 export const shelves: Record<Shelf, string[]> = {
   best: ["neo", "ya-casi-llego", "spanbook", "bug-fixer", "lienzo", "will-it-break", "wickwarden", "agent-arena", "telar", "durable-agent", "surco", "legible"],

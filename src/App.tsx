@@ -5,6 +5,7 @@ import Games from "./components/Games/Games";
 import Index from "./components/Index/Index";
 import NeoCase from "./components/NeoCase/NeoCase";
 import Evidence from "./components/Evidence/Evidence";
+import Ask from "./components/Ask/Ask";
 import Journey from "./components/Journey/Journey";
 import Contact from "./components/Contact/Contact";
 
@@ -21,6 +22,7 @@ function App() {
         <Dream />
         <NeoCase />
         <Evidence />
+        <Ask />
         <Games />
         <Index />
         <Journey />
